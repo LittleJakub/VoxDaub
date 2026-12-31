@@ -2,24 +2,24 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
-// Visual language: a painter's studio at night. Ink-black chassis, raw canvas (the take is
-// painted on it in cadmium oil pigment), warm gold for instrumentation, thin HUD lines.
+// Visual language: minimal vector. Ink-black chrome with hairline borders and neutral grey
+// instrumentation, a flat paper canvas painted in cadmium, and cadmium as the single accent.
 namespace theme
 {
     namespace colours
     {
-        const juce::Colour voidBg     { 0xff08080a };
-        const juce::Colour panel      { 0xff111114 };
-        const juce::Colour panelHi    { 0xff1b1b20 };
-        const juce::Colour border     { 0xff2c2c35 };
-        const juce::Colour cadmium    { 0xffc8451f };
+        const juce::Colour voidBg     { 0xff0c0d10 };
+        const juce::Colour panel      { 0xff14161a };
+        const juce::Colour panelHi    { 0xff1b1e24 };
+        const juce::Colour border     { 0xff2a2e36 };
+        const juce::Colour cadmium    { 0xffd8451f };
         const juce::Colour cadmiumBright{ 0xffff6a3a };
-        const juce::Colour gold       { 0xffe2bd74 };
-        const juce::Colour rose       { 0xffe0457b };
-        const juce::Colour canvas     { 0xffeee5d2 };
-        const juce::Colour graphite   { 0xff2b2d36 };
-        const juce::Colour text       { 0xfff3eee4 };
-        const juce::Colour textDim    { 0xff9c9488 };
+        const juce::Colour gold       { 0xff7f8794 };   // neutral chrome (HUD lines, labels)
+        const juce::Colour rose       { 0xffb9c0cc };
+        const juce::Colour canvas     { 0xfff0ece2 };   // flat paper
+        const juce::Colour graphite   { 0xff2a2d34 };
+        const juce::Colour text       { 0xfff4f4f5 };
+        const juce::Colour textDim    { 0xff8c919b };
         const juce::Colour record     { 0xffff3d55 };
     }
 

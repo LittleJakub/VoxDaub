@@ -22,7 +22,7 @@ set(VOXDAUB_SOURCES
 
 juce_add_plugin(VoxDaub
     COMPANY_NAME "VoxDaub"
-    COMPANY_WEBSITE "https://github.com/LittleJakub/voxdaub"
+    COMPANY_WEBSITE "https://github.com/LittleJakub/VoxDaub"
     BUNDLE_ID "com.voxdaub.voxdaub"
     PLUGIN_MANUFACTURER_CODE Vxdb
     PLUGIN_CODE Vxda

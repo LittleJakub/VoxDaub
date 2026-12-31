@@ -203,16 +203,9 @@ void ParamKnob::paint (juce::Graphics& g)
     const float bodyR = arcR - 7.0f;
     juce::Path disc;
     disc.addEllipse (juce::Rectangle<float> (bodyR * 2.0f, bodyR * 2.0f).withCentre (c));
-    g.setGradientFill (juce::ColourGradient (colours::panelHi.brighter (0.25f), c.x - bodyR, c.y - bodyR,
-                                             colours::voidBg, c.x + bodyR, c.y + bodyR, false));
+    g.setColour (colours::panelHi);
     g.fillPath (disc);
-    {
-        juce::Graphics::ScopedSaveState s (g);
-        g.reduceClipRegion (disc);
-        g.setTiledImageFill (grain(), 0, 0, 0.8f);
-        g.fillPath (disc);
-    }
-    g.setColour (juce::Colours::white.withAlpha (0.08f));
+    g.setColour (colours::border);
     g.strokePath (disc, juce::PathStrokeType (1.0f));
 
     g.setColour (colours::canvas);
@@ -329,15 +322,7 @@ void DragOut::paint (juce::Graphics& g)
 
     if (on)
     {
-        // The pigment triad: cadmium, rose, gold.
-        juce::ColourGradient grad (colours::cadmium.brighter (over ? 0.35f : 0.15f), r.getX(), r.getCentreY(),
-                                   colours::gold, r.getRight(), r.getCentreY(), false);
-        grad.addColour (0.6, colours::rose);
-        g.setGradientFill (grad);
-        g.fillPath (shape);
-        juce::Graphics::ScopedSaveState s (g);
-        g.reduceClipRegion (shape);
-        g.setTiledImageFill (grain(), 0, 0, 1.0f);
+        g.setColour (colours::cadmium.brighter (over ? 0.20f : 0.0f));
         g.fillPath (shape);
     }
     else
@@ -1025,9 +1010,11 @@ void Main::paint (juce::Graphics& g)
 {
     g.drawImageAt (voidTexture, 0, 0);
 
-    // Logo: a dab of cadmium pigment and the wordmark.
-    auto blob = pigmentBlob ({ 22.0f, 18.0f, 40.0f, 40.0f }, 1957, 0.2f);
-    fillWithGrain (g, blob, colours::cadmium.brighter (0.15f), 1.4f);
+    // Logo: a cadmium vector chip with the waveform mark and the wordmark.
+    const auto mark = juce::Rectangle<float> (24.0f, 21.0f, 38.0f, 38.0f);
+    g.setColour (colours::cadmium);
+    g.fillRoundedRectangle (mark, 11.0f);
+    drawGlyph (g, 0, mark.reduced (9.0f, 10.0f), colours::voidBg, 2.0f);
     g.setColour (colours::text);
     g.setFont (display (32.0f));
     g.drawText ("VOX", juce::Rectangle<float> (74.0f, 12.0f, 120.0f, 36.0f), juce::Justification::centredLeft);

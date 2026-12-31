@@ -982,8 +982,10 @@ void PaintCanvas::paintEmpty (juce::Graphics& g)
     const bool armed = vox.getCaptureState() == VoxDaubProcessor::CaptureState::armed;
 
     const float left = pa.getCentreX() - 330.0f;
-    auto blob = pigmentBlob (juce::Rectangle<float> (150.0f, 112.0f).withCentre ({ left + 75.0f, pa.getCentreY() - 6.0f }), 33, 0.22f);
-    fillWithGrain (g, blob, colours::cadmium, 1.4f);
+    const auto mark = juce::Rectangle<float> (150.0f, 112.0f).withCentre ({ left + 75.0f, pa.getCentreY() - 6.0f });
+    g.setColour (colours::cadmium);
+    g.fillRoundedRectangle (mark, 30.0f);
+    drawGlyph (g, 0, mark.reduced (36.0f, 32.0f), colours::voidBg, 2.2f);
 
     const float tx = left + 190.0f, tw = 470.0f;
     g.setColour (colours::graphite);

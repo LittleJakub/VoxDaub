@@ -71,93 +71,22 @@ juce::Font caps (float height)
 //==============================================================================
 const juce::Image& grain()
 {
-    static const juce::Image img = []
-    {
-        juce::Image im (juce::Image::ARGB, 256, 256, true);
-        juce::Random rng (19281);
-        {
-            juce::Image::BitmapData data (im, juce::Image::BitmapData::writeOnly);
-            for (int y = 0; y < 256; ++y)
-                for (int x = 0; x < 256; ++x)
-                {
-                    const float r = rng.nextFloat();
-                    const float clump = valueNoise ((float) x / 18.0f, (float) y / 18.0f, 7);
-                    if (r < 0.55f)
-                        data.setPixelColour (x, y, juce::Colours::black.withAlpha (rng.nextFloat() * 0.16f + clump * 0.10f));
-                    else
-                        data.setPixelColour (x, y, juce::Colours::white.withAlpha (rng.nextFloat() * 0.09f * (1.0f - clump)));
-                }
-        }
-        return im;
-    }();
+    // Flat vector-style theme: no grain overlay.
+    static const juce::Image img (juce::Image::ARGB, 1, 1, true);
     return img;
 }
 
-void fillWithGrain (juce::Graphics& g, const juce::Path& path, juce::Colour colour, float grainOpacity)
+void fillWithGrain (juce::Graphics& g, const juce::Path& path, juce::Colour colour, float)
 {
     g.setColour (colour);
     g.fillPath (path);
-    if (grainOpacity <= 0.0f)
-        return;
-
-    juce::Graphics::ScopedSaveState s (g);
-    g.reduceClipRegion (path);
-    g.setTiledImageFill (grain(), 0, 0, grainOpacity * colour.getFloatAlpha());
-    g.fillPath (path);
 }
 
-juce::Image makeCanvasTexture (int w, int h, int seed)
+juce::Image makeCanvasTexture (int w, int h, int)
 {
-    w = juce::jmax (1, w);
-    h = juce::jmax (1, h);
-    juce::Image im (juce::Image::RGB, w, h, false);
-    juce::Random rng (seed);
-    std::vector<float> rows ((size_t) h), cols ((size_t) w);
-    for (auto& v : rows) v = rng.nextFloat() - 0.5f;
-    for (auto& v : cols) v = rng.nextFloat() - 0.5f;
-
-    const auto base = colours::canvas;
-    {
-        juce::Image::BitmapData data (im, juce::Image::BitmapData::writeOnly);
-        for (int y = 0; y < h; ++y)
-        {
-            for (int x = 0; x < w; ++x)
-            {
-                const float stain = valueNoise ((float) x / 90.0f, (float) y / 70.0f, seed) - 0.5f;
-                const float weave = rows[(size_t) y] * 5.0f + cols[(size_t) x] * 4.0f;
-                const float n = (rng.nextFloat() - 0.5f) * 7.0f + weave + stain * 14.0f;
-                const float ex = std::abs ((float) x / (float) w - 0.5f) * 2.0f, ey = std::abs ((float) y / (float) h - 0.5f) * 2.0f;
-                const float vignette = -10.0f * std::pow (juce::jmax (ex, ey), 4.0f);
-                auto c = juce::Colour::fromRGB ((juce::uint8) juce::jlimit (0, 255, (int) (base.getRed() + n + vignette)),
-                                                (juce::uint8) juce::jlimit (0, 255, (int) (base.getGreen() + n + vignette)),
-                                                (juce::uint8) juce::jlimit (0, 255, (int) (base.getBlue() + n * 0.85f + vignette)));
-                data.setPixelColour (x, y, c);
-            }
-        }
-    }
-
-    // Cadmium splashes, kept to the margins so they never fight the take.
+    juce::Image im (juce::Image::RGB, juce::jmax (1, w), juce::jmax (1, h), false);
     juce::Graphics g (im);
-    for (int i = 0; i < 140; ++i)
-    {
-        const bool top = rng.nextBool();
-        const float y = top ? rng.nextFloat() * h * 0.16f : h - rng.nextFloat() * h * 0.16f;
-        const float x = rng.nextFloat() * (float) w;
-        const float s = 0.6f + std::pow (rng.nextFloat(), 3.0f) * 4.5f;
-        g.setColour (colours::cadmium.withAlpha (0.10f + rng.nextFloat() * 0.35f));
-        g.fillEllipse (x, y, s, s * (0.6f + rng.nextFloat() * 0.8f));
-    }
-    for (int i = 0; i < 7; ++i)
-    {
-        juce::Path stroke;
-        const float x = rng.nextFloat() * (float) w, y = rng.nextBool() ? h * 0.06f : h * 0.94f;
-        const float len = 20.0f + rng.nextFloat() * 70.0f, ang = (rng.nextFloat() - 0.5f) * 0.6f;
-        stroke.startNewSubPath (x, y);
-        stroke.quadraticTo (x + len * 0.5f, y + std::sin (ang) * len * 0.5f + (rng.nextFloat() - 0.5f) * 8.0f,
-                            x + len, y + std::sin (ang) * len);
-        g.setColour (colours::cadmium.withAlpha (0.08f + rng.nextFloat() * 0.10f));
-        g.strokePath (stroke, juce::PathStrokeType (1.0f + rng.nextFloat() * 3.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-    }
+    g.fillAll (colours::canvas);
     return im;
 }
 
@@ -166,53 +95,15 @@ juce::Image makeVoidTexture (int w, int h)
     juce::Image im (juce::Image::RGB, juce::jmax (1, w), juce::jmax (1, h), false);
     juce::Graphics g (im);
     g.fillAll (colours::voidBg);
-
-    auto glow = [&] (float cx, float cy, float r, float alpha)
-    {
-        juce::ColourGradient grad (colours::cadmium.withAlpha (alpha), cx, cy, colours::cadmium.withAlpha (0.0f), cx + r, cy, true);
-        g.setGradientFill (grad);
-        g.fillEllipse (cx - r, cy - r, r * 2.0f, r * 2.0f);
-    };
-    glow ((float) w * 0.12f, (float) h * 0.05f, (float) w * 0.45f, 0.22f);
-    glow ((float) w * 0.92f, (float) h * 0.98f, (float) w * 0.40f, 0.14f);
-    glow ((float) w * 0.55f, (float) h * 0.45f, (float) w * 0.35f, 0.05f);
-
-    g.setTiledImageFill (grain(), 0, 0, 0.55f);
-    g.fillAll();
-
-    // HUD dot grid.
-    g.setColour (juce::Colours::white.withAlpha (0.035f));
-    for (int y = 12; y < h; y += 24)
-        for (int x = 12; x < w; x += 24)
-            g.fillRect ((float) x, (float) y, 1.0f, 1.0f);
     return im;
 }
 
 //==============================================================================
-juce::Path pigmentBlob (juce::Rectangle<float> area, int seed, float roughness)
+juce::Path pigmentBlob (juce::Rectangle<float> area, int, float)
 {
-    juce::Random rng (seed);
-    constexpr int n = 40;
-    float phase[3];
-    for (auto& p : phase) p = rng.nextFloat() * juce::MathConstants<float>::twoPi;
-
-    std::vector<juce::Point<float>> pts;
-    const auto c = area.getCentre();
-    for (int i = 0; i < n; ++i)
-    {
-        const float a = juce::MathConstants<float>::twoPi * (float) i / (float) n;
-        const float wobble = 0.5f * std::sin (a * 2.0f + phase[0]) + 0.3f * std::sin (a * 5.0f + phase[1])
-                           + 0.2f * std::sin (a * 9.0f + phase[2]) + (rng.nextFloat() - 0.5f) * 0.5f;
-        const float k = 1.0f + roughness * wobble;
-        pts.push_back ({ c.x + std::cos (a) * area.getWidth() * 0.5f * k, c.y + std::sin (a) * area.getHeight() * 0.5f * k });
-    }
-
+    // A clean vector chip rather than a painted dab.
     juce::Path p;
-    auto mid = [&] (int i) { const auto& a = pts[(size_t) (i % n)]; const auto& b = pts[(size_t) ((i + 1) % n)]; return (a + b) * 0.5f; };
-    p.startNewSubPath (mid (0));
-    for (int i = 1; i <= n; ++i)
-        p.quadraticTo (pts[(size_t) (i % n)], mid (i));
-    p.closeSubPath();
+    p.addRoundedRectangle (area, juce::jmin (area.getWidth(), area.getHeight()) * 0.30f);
     return p;
 }
 

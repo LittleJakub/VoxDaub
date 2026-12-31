@@ -271,6 +271,14 @@ int main (int argc, char** argv)
         editor->getMain().tick();
         snapshot (*editor, snapDir.getChildFile ("voxdaub_brush.png"));
 
+        p.setSelectedId (p.getRegions()[8].id);   // a Chop stroke
+        editor->getMain().tick();
+        snapshot (*editor, snapDir.getChildFile ("voxdaub_chop.png"));
+
+        p.setSelectedId (p.getRegions()[10].id);  // a Doubler stroke
+        editor->getMain().tick();
+        snapshot (*editor, snapDir.getChildFile ("voxdaub_doubler.png"));
+
         editor->getMain().startTour();
         snapshot (*editor, snapDir.getChildFile ("voxdaub_tour1.png"));
         editor->getMain().getTour().showStep (2);

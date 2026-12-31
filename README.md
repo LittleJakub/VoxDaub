@@ -1,124 +1,213 @@
 # VoxDaub
 
-An open-source vocal effects plug-in you paint with. Capture a take, daub a colour over a
-word, hear it change, then drag the result into your DAW — every effect comes out as its own
-file, already lined up.
+**Paint vocal effects onto any word — then drag them into your DAW as stems.**
 
-VoxDaub is a fork of [Bleu Vox](https://github.com/LlomenYT/bleu-vox) by
-[skinboy.pro](https://skinboy.pro) (AGPL-3.0), which in turn grew out of their SauceVox FX
-engine. The brushes, the paint-on-the-voice workflow and the stem export come from that project;
-VoxDaub adds three brushes (Chop, Dirt, Doubler — eleven in total), a restyled identity,
-cross-platform typography and a Windows build.
+VoxDaub is an open-source vocal effects plug-in for **Windows (VST3)** and a fork of
+[Bleu Vox](https://github.com/LlomenYT/bleu-vox) by [skinboy.pro](https://skinboy.pro).
+Capture a vocal take, brush a colour over a word, hear it change, then drag the effect
+straight back into your session — every effect comes out as its own file, already lined up.
 
 ![VoxDaub](docs/voxdaub-paint.png)
 
-## Download
+![license AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)
+![platform Windows VST3](https://img.shields.io/badge/platform-Windows%20VST3-2ea44f)
+![fork of Bleu Vox](https://img.shields.io/badge/fork%20of-Bleu%20Vox-e0457b)
 
-- **Windows**: installer from [Releases](https://github.com/LittleJakub/voxdaub/releases) (installs a 64-bit VST3).
-- **macOS 11+ (Apple Silicon + Intel)**: `.pkg` from Releases (VST3 + AU).
+---
 
-## How it works
+## What's different in this fork
 
-1. Insert VoxDaub on a vocal track. The live signal passes through untouched (zero latency).
-2. Press **Capture** and play the song in your DAW. Stopping the transport ends the take (up to 3 minutes).
-3. Right-click (or click and hold) the take to open the brush wheel — or use keys `1`–`9`/`0`, or `[` `]` — then:
-   - **drag** across the waveform to paint a stroke,
-   - **click a word** to paint that whole word (automatic word detection),
-   - **right-click over a stroke** to recolour it, or in empty space to pick another brush.
-4. Every stroke keeps **its own parameters** (the panel below, "This stroke only"). With nothing
-   selected, the panel edits the current brush's defaults. *Make default* copies a stroke's values back to the brush.
-5. Drag a stroke's ends to resize it, its body to move it. Double-click hears it in context.
-   **Play** runs the take with all effects from the cursor (click the ruler to move it).
-6. **Drag out stems**: drag into the DAW one WAV per effect used, all the same length, starting on a
-   bar line (the footer says *Drop stems at Bar N*). Click instead to save them in
-   `Music/VoxDaub/Take …` (or `Documents/…` on Windows). *Drag stroke* exports just the selected stroke.
+VoxDaub keeps what makes Bleu Vox good — the paint-on-the-voice workflow, the zero-latency
+pass-through, the per-stroke parameters and the aligned stem export — and rebuilds it around
+**Windows VST3 users**:
 
-The dashed line under each stroke and its colour "shadow" show where the effect's audio really
-lives (a backverb starts before the word, a throw rings after it).
+- **Windows-first.** A one-click installer that drops a 64-bit `VoxDaub.vst3` into
+  `C:\Program Files\Common Files\VST3` (plus a standalone app), built and tested with MSVC and FL Studio.
+- **Three extra brushes** to complete the set: **Chop**, **Dirt** and **Doubler** — eleven in total.
+- **Hear it with the beat.** The preview follows the host transport, so you can audition the
+  painted take in time with the song in FL Studio.
+- **A clean, minimal, vector look** — flat ink chrome, hairline borders, one cadmium accent,
+  cross-platform typography (Bahnschrift / Segoe UI / Consolas on Windows).
+- **Open and reproducible**: GitHub Actions builds the VST3, runs the offline test harness and
+  packages the installer on every release.
 
-## The brushes
+---
+
+## Install on Windows
+
+1. Download **`VoxDaub-<version>-win64-setup.exe`** from [Releases](../../releases/latest).
+2. Run it (accept the admin prompt). It installs:
+   - `C:\Program Files\Common Files\VST3\VoxDaub.vst3` — the plug-in (VST3, 64-bit)
+   - `C:\Program Files\VoxDaub\VoxDaub.exe` — a standalone version to try it without a DAW
+3. In **FL Studio → Options → Manage plugins → Find more plugins** (or *Scan*) to pick up the new VST3.
+4. Insert **VoxDaub** on a mixer effect slot of your vocal track — it is listed under
+   **Effects → VST3 → manufacturer VoxDaub**.
+
+**Manual install:** copy the `VoxDaub.vst3` folder from the release build into
+`C:\Program Files\Common Files\VST3\`. **Uninstall:** *Add or remove programs → VoxDaub*.
+
+> macOS users: the original [Bleu Vox installer](https://github.com/LlomenYT/bleu-vox) is macOS-only and
+> still works; VoxDaub also builds on macOS from source (VST3 + AU) — see [Build from source](#build-from-source).
+
+---
+
+## How to use
+
+### 1. Capture your vocal
+
+Put VoxDaub on the insert where your vocal plays through (FL Studio: mixer effect slot → **VoxDaub**).
+Press **Capture**, then start playback in your DAW. Stopping the transport ends the take.
+Up to **3 minutes** can be captured; your live signal always passes through untouched.
+
+![Empty state](docs/voxdaub-empty.png)
+
+### 2. Pick a brush and paint the word
+
+Once a take is on the canvas, **right-click** on it (or click and hold) to open the **brush wheel**.
+Pick a colour, then:
+
+- **drag along the waveform** to paint a stroke over any range,
+- **click a word** to paint that whole word automatically — no need to cut it first,
+- paint as many colours as you like on the same word; they layer.
+
+![Brush wheel](docs/voxdaub-wheel.png)
+
+Shortcuts: `1`–`9` and `0` pick the first ten brushes, `[` and `]` step through all eleven.
+
+### 3. Shape the stroke
+
+Select a stroke to edit **only that stroke**. Every stroke keeps its own parameters — here Chop
+shows Rate, Mode, Fade and Level; with nothing selected the panel edits the current brush's
+defaults, and **Make default** copies a stroke's values back to the brush.
+
+- drag a stroke's **ends** to resize it, its **body** to move it
+- **Delete** removes it, **Ctrl/Cmd+Z** undoes, **Ctrl/Cmd+D** duplicates
+- double-click a stroke to hear it in context
+
+![Chop stroke selected](docs/voxdaub-chop.png)
+
+### 4. Hear it with the beat
+
+Hit **Play** inside VoxDaub. While your DAW transport is running the preview follows the song's
+timeline, so you hear the painted take **in time with the beat**; stopping the transport stops the
+preview. With the transport stopped, **Play** simply auditions from the cursor.
+
+### 5. Drag the stems out
+
+Drag **Drag out stems** into your session (e.g. onto the FL Studio playlist). You get **one WAV per
+effect you used** — all the same length, all starting on a bar line, so they line up instantly at the
+same position. The footer tells you where: *Drop stems at Bar 32*.
+
+- Click instead of dragging to save them in **`Music/VoxDaub/Take …`** (or `Documents/…`).
+- **Drag stroke** exports only the selected stroke.
+- WAVs are **32-bit float** and never contain the original voice — your track already plays it.
+- Radio, Tape Stop, Chop and Reverse in *On* mode **replace** the word. For those a **VoxDaub Edit** stem
+  is also exported: your take with those words cut out, ready to use in place of the original track.
+
+![Brush defaults](docs/voxdaub-brushes.png)
+
+---
+
+## The brushes (11)
 
 | Brush | What it does | Parameters |
 |---|---|---|
-| Backverb | reverse-reverb swell that lands on the word | Length, Decay, Size, Tone, Sweep, Tail, Level |
-| Stutter | beat-locked repeats leading into the word | Repeats, Rate, Gate, Fade In, Pan, Pitch, Level |
-| Throw | echoes thrown off the end of the word (ping-pong + reverb) | Time, Feedback, Tone, Ping-pong, Reverb, Level |
-| Abyss | deep, dark double (two voices) | Pitch, Detune, Drive, Tone, Width, Level |
-| Halo | high harmony with shimmer | Interval, Detune, Shimmer, Width, Air, Level |
-| Reverse | the word backwards (before / on / after) | Position, Reverb, Fade, Pan, Level |
-| Radio | telephone band with drive, crush and hiss | Tone, Drive, Crush, Noise, Width, Level |
-| Tape Stop | tape stop (or tape start) across the word | Mode, Curve, Reverb, Level |
-| Chop | cuts the word on the beat grid (half / triplet / flip) | Rate, Mode, Fade, Level |
-| Dirt | warm-to-filthy saturation with tone and bit crush | Drive, Tone, Crush, Level |
-| Doubler | two extra takes, spread left and right | Detune, Delay, Width, Level |
+| **Backverb** | reverse-reverb swell that lands right on the word | Length, Decay, Size, Tone, Sweep, Tail, Level |
+| **Stutter** | beat-locked repeats leading into the word | Repeats, Rate, Gate, Fade In, Pan, Pitch, Level |
+| **Throw** | echoes thrown off the end of the word (ping-pong + reverb) | Time, Feedback, Tone, Ping-pong, Reverb, Level |
+| **Abyss** | deep, dark double (two voices under the vocal) | Pitch, Detune, Drive, Tone, Width, Level |
+| **Halo** | high harmony with shimmer | Interval, Detune, Shimmer, Width, Air, Level |
+| **Reverse** | the word backwards (before / on / after) | Position, Reverb, Fade, Pan, Level |
+| **Radio** | telephone band with drive, crush and hiss | Tone, Drive, Crush, Noise, Width, Level |
+| **Tape Stop** | tape stop (or tape start) across the word | Mode, Curve, Reverb, Level |
+| **Chop** | cuts the word on the beat grid — Half, Triplet or Flip | Rate, Mode, Fade, Level |
+| **Dirt** | warm-to-filthy saturation with tone and bit crush | Drive, Tone, Crush, Level |
+| **Doubler** | two extra takes, spread left and right | Detune, Delay, Width, Level |
 
-### What's in the stems
-
-- WAVs are **32-bit float** (never clip, whatever the Level knobs say) and never contain the
-  original voice — your track already plays it.
-- Radio, Tape Stop, Chop and Reverse in *On* mode **replace** the word. For those, an extra
-  **VoxDaub Edit** stem is exported: the take with those words cut out, so you can use it in
-  place of the original track.
-- The **Out** knob in the header sets the level of all exported effects.
+From the original Bleu Vox: Backverb, Stutter, Throw, Abyss (deep), Halo (high), Reverse, Radio
+(phone), Tape Stop — plus the three new brushes above.
 
 ### Session
 
-The take (24-bit FLAC), the strokes, per-brush values and the active brush are saved with the
-DAW project. If the sample rate changes, the take and strokes are resampled. First open shows a
-5-step tour; the `?` button replays it.
+The take (24-bit FLAC), the strokes, per-brush values and the active brush are saved with the DAW project.
+If the sample rate changes, the take and strokes are resampled. First open shows a 5-step tour; the `?`
+button replays it.
+
+![Tour](docs/voxdaub-tour.png)
+
+---
 
 ## Shortcuts
 
-`1`–`9`, `0` brush · `[` `]` previous / next brush · `Space` play/stop · `Del` delete stroke ·
-`Ctrl/Cmd Z` / `Shift Ctrl/Cmd Z` undo/redo · `Ctrl/Cmd D` duplicate · `+`/`−` zoom ·
-`Ctrl/Cmd`+wheel or pinch = zoom · `Esc` closes the wheel.
+| Key | Action |
+|---|---|
+| `1`–`9`, `0` | select brush 1–10 |
+| `[` `]` | previous / next brush (covers all 11) |
+| `Space` | play / stop preview |
+| `Del` | delete selected stroke |
+| `Ctrl/Cmd+D` | duplicate stroke |
+| `Ctrl/Cmd+Z` / `Shift`+`Ctrl/Cmd+Z` | undo / redo |
+| `+` / `−` | zoom |
+| `Ctrl/Cmd` + wheel, or pinch | zoom |
+| `Esc` | close wheel / deselect |
 
-## Build
+---
 
-Needs CMake ≥ 3.22 and JUCE 8 (submodule).
+## Build from source
 
-**Windows** (MSVC / Visual Studio 2022 Build Tools):
+Needs **CMake ≥ 3.22**, **Visual Studio 2022 Build Tools** (C++ workload) and the JUCE 8 submodule.
 
 ```sh
-git clone --recurse-submodules https://github.com/LittleJakub/voxdaub.git
-cd voxdaub
+git clone --recurse-submodules https://github.com/LittleJakub/VoxDaub.git
+cd VoxDaub
 cmake -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_POLICY_VERSION_MINIMUM=3.5
-cmake --build build --config Release --target VoxDaub_VST3
-cmake --build build --config Release --target VoxDaubTests
+cmake --build build --config Release --target VoxDaub_VST3 VoxDaub_Standalone VoxDaubTests
 ```
 
-The VST3 lands in `build/VoxDaub_artefacts/Release/VST3/VoxDaub.vst3`. Pass
-`-DVOXDAUB_COPY_PLUGIN=ON` (elevated) to also copy it into the system VST3 folder.
+- VST3: `build/VoxDaub_artefacts/Release/VST3/VoxDaub.vst3`
+- Standalone: `build/VoxDaub_artefacts/Release/Standalone/VoxDaub.exe`
+- Configure with `-DVOXDAUB_COPY_PLUGIN=ON` (elevated) to also copy the VST3 to the system folder.
 
-**macOS**:
+**Tests** — renders every brush, exports stems, checks undo, session state and transport follow, and
+writes PNG snapshots of the UI:
 
 ```sh
-cmake -B build -G Xcode -DCMAKE_POLICY_VERSION_MINIMUM=3.5
-cmake --build build --config Release --target VoxDaub_VST3 VoxDaub_AU VoxDaub_Standalone
-cmake --build build --config Release --target VoxDaubTests
-./build/VoxDaubTests_artefacts/Release/VoxDaubTests /path/for/snapshots
+build\VoxDaubTests_artefacts\Release\VoxDaubTests.exe snapshots
 ```
 
-`VoxDaubTests` renders every brush, exports stems, round-trips the session state and writes PNG
-snapshots of the UI.
+**Installer** (Inno Setup 6) — after copying the artefacts into `packaging\windows\stage\`:
+
+```powershell
+ISCC.exe /DVERSION=1.1.0 packaging\windows\voxdaub.iss   # -> dist\VoxDaub-1.1.0-win64-setup.exe
+```
+
+**macOS**: `cmake -B build -G Xcode -DCMAKE_POLICY_VERSION_MINIMUM=3.5`, build
+`VoxDaub_VST3 VoxDaub_AU VoxDaub_Standalone`, then `./packaging/build_pkg.sh` for a `.pkg`.
+
+---
 
 ## Where to change things
 
 | You want to change… | File |
 |---|---|
 | Brushes: list, colours, parameters, render | `Source/Effects.cpp` |
-| DSP (FDN reverb, stutter, pitch, throw, radio, tape, chop, dirt) | `Source/DSP.cpp` |
+| DSP (reverb, stutter, pitch, throw, radio, tape, chop, dirt) | `Source/DSP.cpp` |
 | Capture, strokes, undo, preview, stems, state | `Source/PluginProcessor.cpp` |
 | Canvas, ruler, minimap, brush wheel | `Source/Canvas.cpp` |
-| Palette, fonts, pigment textures, glyphs, icons | `Source/Theme.cpp` |
+| Palette, fonts, glyphs, icons | `Source/Theme.cpp` |
 | Layout, cards, inspector, buttons | `Source/PluginEditor.cpp` |
+| Windows installer / CI | `packaging/windows/voxdaub.iss`, `.github/workflows/build.yml` |
 
 ## Known limitations
 
 - Abyss and Halo use a granular pitch shifter: they have character, but they are not a Melodyne-style corrector.
-- Keyboard shortcuts only reach the plug-in when its window has focus in some DAWs (e.g. Logic).
+- Keyboard shortcuts only reach the plug-in when its window has focus in some DAWs.
+- No AAX build yet (upstream Bleu Vox doesn't ship one either).
 
-## Licence
+## Credits and licence
 
-AGPL-3.0, same as the original Bleu Vox / SauceVox FX. See [`LICENSE`](LICENSE).
-Original work © skinboy.pro; VoxDaub changes © its contributors.
+VoxDaub is a fork of [Bleu Vox](https://github.com/LlomenYT/bleu-vox) by
+[skinboy.pro](https://skinboy.pro), which grew out of their [SauceVox FX](https://github.com/LlomenYT/saucevox-fx)
+engine. Original work © skinboy.pro. VoxDaub changes © its contributors.
+
+Licensed under the **GNU Affero General Public License v3.0** — see [`LICENSE`](LICENSE).
