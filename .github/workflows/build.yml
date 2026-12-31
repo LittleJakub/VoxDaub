@@ -20,7 +20,7 @@ jobs:
           fetch-depth: 1
 
       - name: Configure
-        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+        run: cmake -S . -B build -A x64 "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
 
       - name: Build
         run: cmake --build build --config Release --target VoxDaub_VST3 VoxDaub_Standalone VoxDaubTests
@@ -57,3 +57,71 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*.exe
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
+
+      - name: Build
+        run: cmake --build build --target VoxDaub_VST3 VoxDaub_AU VoxDaub_Standalone VoxDaubTests
+
+      - name: Run tests
+        run: ./build/VoxDaubTests_artefacts/Release/VoxDaubTests snaps
+
+      - name: Build installer
+        run: ./packaging/build_pkg.sh
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoxDaub-macos
+          path: |
+            dist/*.pkg
+            build/VoxDaub_artefacts/Release/VST3/VoxDaub.vst3
+            build/VoxDaub_artefacts/Release/AU/VoxDaub.component
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.pkg
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libasound2-dev libfreetype6-dev libfontconfig1-dev libgl1-mesa-dev \
+            libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev \
+            libxrandr-dev libxrender-dev ninja-build
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
+
+      - name: Build
+        run: cmake --build build --target VoxDaub_VST3 VoxDaub_Standalone VoxDaubTests
+
+      - name: Run tests
+        run: ./build/VoxDaubTests_artefacts/Release/VoxDaubTests snaps
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoxDaub-linux
+          path: |
+            build/VoxDaub_artefacts/Release/VST3/VoxDaub.vst3
+            build/VoxDaub_artefacts/Release/Standalone/VoxDaub
