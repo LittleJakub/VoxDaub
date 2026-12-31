@@ -8,7 +8,7 @@ namespace
 
     constexpr int maxUndo = 100;
 
-    void scaleRegions (std::vector<bleu::Region>& regions, double ratio)
+    void scaleRegions (std::vector<voxdaub::Region>& regions, double ratio)
     {
         for (auto& r : regions)
         {
@@ -19,26 +19,26 @@ namespace
 }
 
 //==============================================================================
-BleuProcessor::BleuProcessor()
+VoxDaubProcessor::VoxDaubProcessor()
     : AudioProcessor (BusesProperties()
                           .withInput  ("Input",  juce::AudioChannelSet::stereo(), true)
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
       apvts (*this, nullptr, "Params", createLayout())
 {
-    for (int e = 0; e < bleu::numEffects; ++e)
-        defaults[(size_t) e] = bleu::defaultValues (e);
+    for (int e = 0; e < voxdaub::numEffects; ++e)
+        defaults[(size_t) e] = voxdaub::defaultValues (e);
 
     for (auto* id : { ParamIDs::output, ParamIDs::sync, ParamIDs::bpm })
         apvts.addParameterListener (id, this);
 }
 
-BleuProcessor::~BleuProcessor()
+VoxDaubProcessor::~VoxDaubProcessor()
 {
     for (auto* id : { ParamIDs::output, ParamIDs::sync, ParamIDs::bpm })
         apvts.removeParameterListener (id, this);
 }
 
-juce::AudioProcessorValueTreeState::ParameterLayout BleuProcessor::createLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout VoxDaubProcessor::createLayout()
 {
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
     layout.add (std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { ParamIDs::output, 1 }, "Output",
@@ -52,7 +52,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout BleuProcessor::createLayout(
 }
 
 //==============================================================================
-void BleuProcessor::prepareToPlay (double sampleRate, int)
+void VoxDaubProcessor::prepareToPlay (double sampleRate, int)
 {
     // No lookahead anywhere: the live path is a straight pass-through.
     setLatencySamples (0);
@@ -97,7 +97,7 @@ void BleuProcessor::prepareToPlay (double sampleRate, int)
     touch();
 }
 
-bool BleuProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
+bool VoxDaubProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
     const auto out = layouts.getMainOutputChannelSet();
     if (out != juce::AudioChannelSet::mono() && out != juce::AudioChannelSet::stereo())
@@ -105,7 +105,7 @@ bool BleuProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
     return layouts.getMainInputChannelSet() == out;
 }
 
-void BleuProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
+void VoxDaubProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
     juce::ScopedNoDenormals noDenormals;
     const int numIn = getTotalNumInputChannels();
@@ -179,9 +179,33 @@ void BleuProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBu
     if (! playing.load())
         return;
 
+    // Transport follow: while the host transport runs, the preview rides the host timeline so
+    // the painted take plays in time with the song ("hear it with the beat").
+    const bool canFollow = hasTransport && ppq >= 0.0 && captureStartPpq.load() >= 0.0 && ! playingRegion.load();
+    if (canFollow && isHostPlaying)
+    {
+        transportFollowing = true;
+    }
+    else if (transportFollowing.load())
+    {
+        playing = false;
+        transportFollowing = false;
+        return;
+    }
+
     const juce::SpinLock::ScopedTryLockType lock (playLock);
     if (! lock.isLocked())
         return;
+
+    if (transportFollowing.load())
+    {
+        const double takeSamples = (ppq - captureStartPpq.load()) * getSamplesPerBeat();
+        const int origin = playOrigin.load();
+        const int total = playBuffer.getNumSamples();
+        if (takeSamples < (double) origin || takeSamples >= (double) (origin + total))
+            return;   // playhead outside the painted take: leave the song alone (dry pass-through)
+        playPos = juce::jlimit (0, juce::jmax (0, total - 1), (int) std::llround (takeSamples) - origin);
+    }
 
     const int pos = playPos.load();
     const int available = juce::jmax (0, juce::jmin (numSamples, playBuffer.getNumSamples() - pos));
@@ -208,13 +232,13 @@ void BleuProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBu
         playing = false;
 }
 
-juce::AudioProcessorEditor* BleuProcessor::createEditor()
+juce::AudioProcessorEditor* VoxDaubProcessor::createEditor()
 {
-    return new BleuEditor (*this);
+    return new VoxDaubEditor (*this);
 }
 
 //==============================================================================
-void BleuProcessor::toggleCapture()
+void VoxDaubProcessor::toggleCapture()
 {
     switch (getCaptureState())
     {
@@ -239,7 +263,7 @@ void BleuProcessor::toggleCapture()
     touch();
 }
 
-void BleuProcessor::loadTake (const juce::AudioBuffer<float>& audio, double rate, double startPpq)
+void VoxDaubProcessor::loadTake (const juce::AudioBuffer<float>& audio, double rate, double startPpq)
 {
     if (captureBuffer.getNumSamples() == 0)
     {
@@ -277,7 +301,7 @@ void BleuProcessor::loadTake (const juce::AudioBuffer<float>& audio, double rate
 }
 
 //==============================================================================
-const bleu::Region* BleuProcessor::findRegion (int id) const
+const voxdaub::Region* VoxDaubProcessor::findRegion (int id) const
 {
     for (auto& r : regions)
         if (r.id == id)
@@ -285,16 +309,16 @@ const bleu::Region* BleuProcessor::findRegion (int id) const
     return nullptr;
 }
 
-int BleuProcessor::addRegion (int effect, juce::Range<int> range)
+int VoxDaubProcessor::addRegion (int effect, juce::Range<int> range)
 {
     const int len = captureLength.load();
     range = { juce::jlimit (0, len, range.getStart()), juce::jlimit (0, len, range.getEnd()) };
     if (range.getLength() < (int) (0.01 * currentSampleRate))
         return 0;
 
-    bleu::Region r;
+    voxdaub::Region r;
     r.id = nextId++;
-    r.effect = juce::jlimit (0, (int) bleu::numEffects - 1, effect);
+    r.effect = juce::jlimit (0, (int) voxdaub::numEffects - 1, effect);
     r.start = range.getStart();
     r.end = range.getEnd();
     r.values = getDefaults (r.effect);
@@ -304,7 +328,7 @@ int BleuProcessor::addRegion (int effect, juce::Range<int> range)
     return r.id;
 }
 
-void BleuProcessor::updateRegion (const bleu::Region& updated)
+void VoxDaubProcessor::updateRegion (const voxdaub::Region& updated)
 {
     for (auto& r : regions)
     {
@@ -320,7 +344,7 @@ void BleuProcessor::updateRegion (const bleu::Region& updated)
     }
 }
 
-void BleuProcessor::removeRegion (int id)
+void VoxDaubProcessor::removeRegion (int id)
 {
     regions.erase (std::remove_if (regions.begin(), regions.end(), [id] (const auto& r) { return r.id == id; }), regions.end());
     cache.erase (id);
@@ -329,7 +353,7 @@ void BleuProcessor::removeRegion (int id)
     touch();
 }
 
-int BleuProcessor::duplicateRegion (int id)
+int VoxDaubProcessor::duplicateRegion (int id)
 {
     const auto* src = findRegion (id);
     if (src == nullptr)
@@ -349,7 +373,7 @@ int BleuProcessor::duplicateRegion (int id)
     return copy.id;
 }
 
-void BleuProcessor::clearRegions()
+void VoxDaubProcessor::clearRegions()
 {
     regions.clear();
     cache.clear();
@@ -357,17 +381,17 @@ void BleuProcessor::clearRegions()
     touch();
 }
 
-juce::Range<int> BleuProcessor::detectWordAt (int sample) const
+juce::Range<int> VoxDaubProcessor::detectWordAt (int sample) const
 {
-    return bvx::detectWord (captureBuffer, captureLength.load(), sample, currentSampleRate);
+    return vdx::detectWord (captureBuffer, captureLength.load(), sample, currentSampleRate);
 }
 
-int BleuProcessor::countRegions (int effect) const
+int VoxDaubProcessor::countRegions (int effect) const
 {
     return (int) std::count_if (regions.begin(), regions.end(), [effect] (const auto& r) { return r.effect == effect; });
 }
 
-void BleuProcessor::setSelectedId (int id)
+void VoxDaubProcessor::setSelectedId (int id)
 {
     if (id != 0 && findRegion (id) == nullptr)
         id = 0;
@@ -378,20 +402,20 @@ void BleuProcessor::setSelectedId (int id)
     }
 }
 
-void BleuProcessor::setActiveEffect (int effect)
+void VoxDaubProcessor::setActiveEffect (int effect)
 {
-    activeEffect = juce::jlimit (0, (int) bleu::numEffects - 1, effect);
+    activeEffect = juce::jlimit (0, (int) voxdaub::numEffects - 1, effect);
     ++version;
 }
 
-void BleuProcessor::setDefaults (int effect, const bleu::Values& v)
+void VoxDaubProcessor::setDefaults (int effect, const voxdaub::Values& v)
 {
-    defaults[(size_t) juce::jlimit (0, (int) bleu::numEffects - 1, effect)] = v;
+    defaults[(size_t) juce::jlimit (0, (int) voxdaub::numEffects - 1, effect)] = v;
     ++version;
 }
 
 //==============================================================================
-void BleuProcessor::beginEdit()
+void VoxDaubProcessor::beginEdit()
 {
     undoStack.push_back ({ regions, selectedId });
     if ((int) undoStack.size() > maxUndo)
@@ -399,7 +423,7 @@ void BleuProcessor::beginEdit()
     redoStack.clear();
 }
 
-bool BleuProcessor::undo()
+bool VoxDaubProcessor::undo()
 {
     if (undoStack.empty())
         return false;
@@ -411,7 +435,7 @@ bool BleuProcessor::undo()
     return true;
 }
 
-bool BleuProcessor::redo()
+bool VoxDaubProcessor::redo()
 {
     if (redoStack.empty())
         return false;
@@ -424,12 +448,12 @@ bool BleuProcessor::redo()
 }
 
 //==============================================================================
-bleu::RenderContext BleuProcessor::getRenderContext() const
+voxdaub::RenderContext VoxDaubProcessor::getRenderContext() const
 {
     return { currentSampleRate, getSamplesPerBeat(), getQuartersPerBar() };
 }
 
-void BleuProcessor::ensureRendered()
+void VoxDaubProcessor::ensureRendered()
 {
     const auto ctx = getRenderContext();
 
@@ -438,11 +462,11 @@ void BleuProcessor::ensureRendered()
 
     for (const auto& r : regions)
     {
-        const auto h = bleu::renderHash (r, ctx);
+        const auto h = voxdaub::renderHash (r, ctx);
         auto& entry = cache[r.id];
         if (entry.hash != h)
         {
-            entry.render = bleu::renderRegion (r, captureBuffer, captureLength.load(), ctx);
+            entry.render = voxdaub::renderRegion (r, captureBuffer, captureLength.load(), ctx);
             entry.hash = h;
             mixDirty = true;
             ++version;
@@ -450,7 +474,7 @@ void BleuProcessor::ensureRendered()
     }
 }
 
-void BleuProcessor::renderIfNeeded()
+void VoxDaubProcessor::renderIfNeeded()
 {
     if (captureFinished.exchange (false))
     {
@@ -474,13 +498,13 @@ void BleuProcessor::renderIfNeeded()
     mixDirty = false;
 }
 
-const bleu::Render* BleuProcessor::getRender (int regionId) const
+const voxdaub::Render* VoxDaubProcessor::getRender (int regionId) const
 {
     const auto it = cache.find (regionId);
     return it != cache.end() && it->second.render.audio.getNumSamples() > 0 ? &it->second.render : nullptr;
 }
 
-BleuProcessor::Layout BleuProcessor::computeLayout (bool snapToBar) const
+VoxDaubProcessor::Layout VoxDaubProcessor::computeLayout (bool snapToBar) const
 {
     int minStart = 0, maxEnd = captureLength.load();
     for (const auto& r : regions)
@@ -513,7 +537,7 @@ BleuProcessor::Layout BleuProcessor::computeLayout (bool snapToBar) const
     return l;
 }
 
-std::vector<float> BleuProcessor::dryGain (int from, int length, std::function<bool (const bleu::Region&)> replaceFilter) const
+std::vector<float> VoxDaubProcessor::dryGain (int from, int length, std::function<bool (const voxdaub::Region&)> replaceFilter) const
 {
     const int len = captureLength.load();
     std::vector<float> g ((size_t) length, 0.0f);
@@ -541,9 +565,9 @@ std::vector<float> BleuProcessor::dryGain (int from, int length, std::function<b
     return g;
 }
 
-juce::AudioBuffer<float> BleuProcessor::buildMix (int from, int length, bool includeDry,
-                                                  std::function<bool (const bleu::Region&)> replaceFilter,
-                                                  std::function<bool (const bleu::Region&)> fxFilter) const
+juce::AudioBuffer<float> VoxDaubProcessor::buildMix (int from, int length, bool includeDry,
+                                                  std::function<bool (const voxdaub::Region&)> replaceFilter,
+                                                  std::function<bool (const voxdaub::Region&)> fxFilter) const
 {
     juce::AudioBuffer<float> mix (2, juce::jmax (1, length));
     mix.clear();
@@ -583,7 +607,7 @@ juce::AudioBuffer<float> BleuProcessor::buildMix (int from, int length, bool inc
 }
 
 //==============================================================================
-void BleuProcessor::startPlayback (juce::AudioBuffer<float>&& mix, int origin, int fromSample, bool region)
+void VoxDaubProcessor::startPlayback (juce::AudioBuffer<float>&& mix, int origin, int fromSample, bool region)
 {
     playing = false;
     {
@@ -597,7 +621,7 @@ void BleuProcessor::startPlayback (juce::AudioBuffer<float>&& mix, int origin, i
     // The previous buffer is released here, on the message thread.
 }
 
-void BleuProcessor::playAll (int fromSample)
+void VoxDaubProcessor::playAll (int fromSample)
 {
     if (captureLength.load() <= 0)
         return;
@@ -606,7 +630,7 @@ void BleuProcessor::playAll (int fromSample)
     startPlayback (buildMix (l.origin, l.length, true, {}, {}), l.origin, juce::jmax (fromSample, l.origin), false);
 }
 
-void BleuProcessor::playRegion (int id)
+void VoxDaubProcessor::playRegion (int id)
 {
     ensureRendered();
     const auto* r = findRegion (id);
@@ -622,7 +646,7 @@ void BleuProcessor::playRegion (int id)
     from -= (int) (0.15 * currentSampleRate);
     to += (int) (0.15 * currentSampleRate);
 
-    auto only = [id] (const bleu::Region& x) { return x.id == id; };
+    auto only = [id] (const voxdaub::Region& x) { return x.id == id; };
     startPlayback (buildMix (from, to - from, true, only, only), from, from, true);
 }
 
@@ -636,19 +660,19 @@ namespace
     }
 }
 
-void BleuProcessor::overrideExportRoot (const juce::File& f)
+void VoxDaubProcessor::overrideExportRoot (const juce::File& f)
 {
     exportRootOverride() = f;
 }
 
-juce::File BleuProcessor::getExportRoot()
+juce::File VoxDaubProcessor::getExportRoot()
 {
     if (exportRootOverride() != juce::File())
         return exportRootOverride();
-    return juce::File::getSpecialLocation (juce::File::userMusicDirectory).getChildFile ("Bleu Vox");
+    return juce::File::getSpecialLocation (juce::File::userMusicDirectory).getChildFile ("VoxDaub");
 }
 
-bool BleuProcessor::writeWav (const juce::File& file, const juce::AudioBuffer<float>& audio) const
+bool VoxDaubProcessor::writeWav (const juce::File& file, const juce::AudioBuffer<float>& audio) const
 {
     std::unique_ptr<juce::OutputStream> stream (file.createOutputStream());
     if (stream == nullptr)
@@ -664,7 +688,7 @@ bool BleuProcessor::writeWav (const juce::File& file, const juce::AudioBuffer<fl
     return writer->writeFromAudioSampleBuffer (audio, 0, audio.getNumSamples());
 }
 
-juce::String BleuProcessor::dropTextFor (std::optional<double> ppq) const
+juce::String VoxDaubProcessor::dropTextFor (std::optional<double> ppq) const
 {
     if (! ppq.has_value())
         return {};
@@ -678,7 +702,7 @@ juce::String BleuProcessor::dropTextFor (std::optional<double> ppq) const
     return "Bar " + juce::String ((int) bar + 1) + (onBar ? juce::String() : "  Beat " + juce::String (beat, 2));
 }
 
-juce::String BleuProcessor::describeDrop() const
+juce::String VoxDaubProcessor::describeDrop() const
 {
     if (regions.empty())
         return {};
@@ -691,7 +715,7 @@ juce::String BleuProcessor::describeDrop() const
     return lead > 0.0005 ? "Place stems " + juce::String (lead, 2) + " s before the take" : "Place stems at the take start";
 }
 
-BleuProcessor::ExportResult BleuProcessor::exportStems()
+VoxDaubProcessor::ExportResult VoxDaubProcessor::exportStems()
 {
     ExportResult result;
     ensureRendered();
@@ -708,14 +732,14 @@ BleuProcessor::ExportResult BleuProcessor::exportStems()
     result.dropText = describeDrop();
 
     int index = 1;
-    for (const auto& def : bleu::effects())
+    for (const auto& def : voxdaub::effects())
     {
         if (countRegions (def.id) == 0)
             continue;
 
         const int id = def.id;
-        auto stem = buildMix (l.origin, l.length, false, {}, [id] (const bleu::Region& r) { return r.effect == id; });
-        auto file = result.folder.getChildFile (juce::String (index++).paddedLeft ('0', 2) + " Bleu " + def.name + " " + bpmText + barText + ".wav");
+        auto stem = buildMix (l.origin, l.length, false, {}, [id] (const voxdaub::Region& r) { return r.effect == id; });
+        auto file = result.folder.getChildFile (juce::String (index++).paddedLeft ('0', 2) + " VoxDaub " + def.name + " " + bpmText + barText + ".wav");
         if (writeWav (file, stem))
             result.files.add (file);
     }
@@ -723,8 +747,8 @@ BleuProcessor::ExportResult BleuProcessor::exportStems()
     // Strokes that replace the take (Radio, Tape Stop...) need the take itself with those words cut out.
     if (std::any_of (regions.begin(), regions.end(), [] (const auto& r) { return r.replacesDry(); }))
     {
-        auto vox = buildMix (l.origin, l.length, true, {}, [] (const bleu::Region&) { return false; });
-        auto file = result.folder.getChildFile (juce::String (index).paddedLeft ('0', 2) + " Bleu Vox Edit " + bpmText + barText + ".wav");
+        auto vox = buildMix (l.origin, l.length, true, {}, [] (const voxdaub::Region&) { return false; });
+        auto file = result.folder.getChildFile (juce::String (index).paddedLeft ('0', 2) + " VoxDaub Edit " + bpmText + barText + ".wav");
         if (writeWav (file, vox))
             result.files.add (file);
     }
@@ -732,7 +756,7 @@ BleuProcessor::ExportResult BleuProcessor::exportStems()
     return result;
 }
 
-BleuProcessor::ExportResult BleuProcessor::exportRegion (int id)
+VoxDaubProcessor::ExportResult VoxDaubProcessor::exportRegion (int id)
 {
     ExportResult result;
     ensureRendered();
@@ -744,8 +768,8 @@ BleuProcessor::ExportResult BleuProcessor::exportRegion (int id)
     result.folder = getExportRoot().getChildFile ("Strokes");
     result.folder.createDirectory();
 
-    auto audio = buildMix (render->startIn (*r), render->audio.getNumSamples(), false, {}, [id] (const bleu::Region& x) { return x.id == id; });
-    const auto name = juce::String ("Bleu ") + bleu::effect (r->effect).name + " " + juce::String (juce::roundToInt (getEffectiveBpm())) + "bpm "
+    auto audio = buildMix (render->startIn (*r), render->audio.getNumSamples(), false, {}, [id] (const voxdaub::Region& x) { return x.id == id; });
+    const auto name = juce::String ("VoxDaub ") + voxdaub::effect (r->effect).name + " " + juce::String (juce::roundToInt (getEffectiveBpm())) + "bpm "
                     + juce::Time::getCurrentTime().formatted ("%H%M%S");
     auto file = result.folder.getNonexistentChildFile (name, ".wav", false);
     if (writeWav (file, audio))
@@ -758,26 +782,26 @@ BleuProcessor::ExportResult BleuProcessor::exportRegion (int id)
 }
 
 //==============================================================================
-double BleuProcessor::getEffectiveBpm() const
+double VoxDaubProcessor::getEffectiveBpm() const
 {
     const bool useHost = param (ParamIDs::sync) > 0.5f && hostHasTempo.load();
     return juce::jlimit (20.0, 400.0, useHost ? hostBpm.load() : (double) param (ParamIDs::bpm));
 }
 
-double BleuProcessor::getQuartersPerBar() const
+double VoxDaubProcessor::getQuartersPerBar() const
 {
     return timeSigNum.load() * 4.0 / juce::jmax (1, timeSigDen.load());
 }
 
-double BleuProcessor::getSamplesPerBeat() const
+double VoxDaubProcessor::getSamplesPerBeat() const
 {
     return 60.0 / getEffectiveBpm() * currentSampleRate;
 }
 
 //==============================================================================
-void BleuProcessor::getStateInformation (juce::MemoryBlock& destData)
+void VoxDaubProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
-    juce::ValueTree state ("BleuVox");
+    juce::ValueTree state ("VoxDaub");
     state.setProperty ("version", 1, nullptr);
     state.appendChild (apvts.copyState(), nullptr);
     state.setProperty ("activeEffect", activeEffect, nullptr);
@@ -790,9 +814,9 @@ void BleuProcessor::getStateInformation (juce::MemoryBlock& destData)
     state.appendChild (strokes, nullptr);
 
     juce::ValueTree defs ("Defaults");
-    for (int e = 0; e < bleu::numEffects; ++e)
+    for (int e = 0; e < voxdaub::numEffects; ++e)
     {
-        bleu::Region d;
+        voxdaub::Region d;
         d.effect = e;
         d.values = defaults[(size_t) e];
         defs.appendChild (d.toTree(), nullptr);
@@ -827,28 +851,28 @@ void BleuProcessor::getStateInformation (juce::MemoryBlock& destData)
     state.writeToStream (stream);
 }
 
-void BleuProcessor::setStateInformation (const void* data, int sizeInBytes)
+void VoxDaubProcessor::setStateInformation (const void* data, int sizeInBytes)
 {
     const auto state = juce::ValueTree::readFromData (data, (size_t) sizeInBytes);
-    if (! state.hasType ("BleuVox"))
+    if (! state.hasType ("VoxDaub"))
         return;
 
     if (auto params = state.getChildWithName (apvts.state.getType()); params.isValid())
         apvts.replaceState (params);
 
-    activeEffect = juce::jlimit (0, (int) bleu::numEffects - 1, (int) state.getProperty ("activeEffect", 0));
+    activeEffect = juce::jlimit (0, (int) voxdaub::numEffects - 1, (int) state.getProperty ("activeEffect", 0));
     nextId = juce::jmax (1, (int) state.getProperty ("nextId", 1));
 
     regions.clear();
     for (const auto& t : state.getChildWithName ("Strokes"))
     {
-        regions.push_back (bleu::Region::fromTree (t));
+        regions.push_back (voxdaub::Region::fromTree (t));
         nextId = juce::jmax (nextId, regions.back().id + 1);
     }
 
     for (const auto& t : state.getChildWithName ("Defaults"))
     {
-        const auto d = bleu::Region::fromTree (t);
+        const auto d = voxdaub::Region::fromTree (t);
         defaults[(size_t) d.effect] = d.values;
     }
 
@@ -882,5 +906,5 @@ void BleuProcessor::setStateInformation (const void* data, int sizeInBytes)
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
-    return new BleuProcessor();
+    return new VoxDaubProcessor();
 }

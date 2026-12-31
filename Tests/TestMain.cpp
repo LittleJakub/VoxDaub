@@ -1,6 +1,6 @@
-// Offline test harness for Bleu Vox: drives the processor like a host, paints one stroke per
+// Offline test harness for VoxDaub: drives the processor like a host, paints one stroke per
 // brush, checks renders, exports stems, round-trips the session state and snapshots the UI.
-// Usage: BleuVoxTests [snapshot-folder]
+// Usage: VoxDaubTests [snapshot-folder]
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include <juce_audio_formats/juce_audio_formats.h>
@@ -65,7 +65,7 @@ namespace
         return true;
     }
 
-    void runHost (BleuProcessor& p, const juce::AudioBuffer<float>& src, int block, juce::AudioBuffer<float>* out = nullptr)
+    void runHost (VoxDaubProcessor& p, const juce::AudioBuffer<float>& src, int block, juce::AudioBuffer<float>* out = nullptr)
     {
         juce::MidiBuffer midi;
         juce::AudioBuffer<float> io (2, block);
@@ -102,15 +102,15 @@ int main (int argc, char** argv)
     const double sr = 48000.0;
     const int block = 512;
 
-    const auto tmp = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("BleuVoxTests");
+    const auto tmp = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("VoxDaubTests");
     tmp.deleteRecursively();
     tmp.createDirectory();
-    BleuProcessor::overrideExportRoot (tmp.getChildFile ("Exports"));
+    VoxDaubProcessor::overrideExportRoot (tmp.getChildFile ("Exports"));
     const auto snapDir = argc > 1 ? juce::File (argv[1]) : tmp;
     snapDir.createDirectory();
 
     std::cout << "Capture" << std::endl;
-    BleuProcessor p;
+    VoxDaubProcessor p;
     MockPlayHead ph;
     p.setPlayHead (&ph);
     p.prepareToPlay (sr, block);
@@ -132,17 +132,17 @@ int main (int argc, char** argv)
     for (int i = 0; i < vocal.getNumSamples(); ++i)
         diff = juce::jmax (diff, std::abs (vocal.getSample (0, i) - passthrough.getSample (0, i)));
     check (diff < 1.0e-6f, "live signal passes through untouched");
-    check (p.getCaptureState() == BleuProcessor::CaptureState::idle, "capture stops with the transport");
+    check (p.getCaptureState() == VoxDaubProcessor::CaptureState::idle, "capture stops with the transport");
     check (std::abs (p.getCaptureLength() - vocal.getNumSamples()) <= block, "captured the whole take");
 
     std::cout << "Painting one stroke per brush" << std::endl;
-    for (int e = 0; e < bleu::numEffects; ++e)
+    for (int e = 0; e < voxdaub::numEffects; ++e)
     {
-        const auto [s, en] = words[(size_t) e];
+        const auto [s, en] = words[(size_t) (e % (int) words.size())];
         const auto word = p.detectWordAt ((int) ((s + 0.05) * sr));
         check (std::abs (word.getStart() - (int) (s * sr)) < (int) (0.03 * sr), juce::String ("word detection finds word ") + juce::String (e + 1));
         p.beginEdit();
-        check (p.addRegion (e, word) != 0, juce::String ("painted ") + bleu::effect (e).name);
+        check (p.addRegion (e, word) != 0, juce::String ("painted ") + voxdaub::effect (e).name);
     }
     p.renderIfNeeded();
 
@@ -150,16 +150,19 @@ int main (int argc, char** argv)
     for (const auto& r : p.getRegions())
     {
         const auto* render = p.getRender (r.id);
-        const auto name = juce::String (bleu::effect (r.effect).name);
+        const auto name = juce::String (voxdaub::effect (r.effect).name);
         check (render != nullptr, name + " rendered");
         if (render == nullptr) continue;
         check (allFinite (render->audio), name + " output is finite");
-        const float peak = bvx::peakOf (render->audio);
+        const float peak = vdx::peakOf (render->audio);
         check (peak > 0.01f && peak < 8.0f, name + " has a sane level (peak " + juce::String (peak, 3) + ")");
-        if (r.effect == bleu::backverb)  check (render->offset == -(int) std::round (2.0 * spb), "backverb swell is 1/2 bar before the word");
-        if (r.effect == bleu::stutter)   check (render->offset < 0, "stutter leads into the word");
-        if (r.effect == bleu::reverse)   check (render->offset == -r.length(), "reverse ends where the word starts");
-        if (r.effect == bleu::throwFx)   check (render->audio.getNumSamples() > r.length() * 2, "throw rings past the word");
+        if (r.effect == voxdaub::backverb)  check (render->offset == -(int) std::round (2.0 * spb), "backverb swell is 1/2 bar before the word");
+        if (r.effect == voxdaub::stutter)   check (render->offset < 0, "stutter leads into the word");
+        if (r.effect == voxdaub::reverse)   check (render->offset == -r.length(), "reverse ends where the word starts");
+        if (r.effect == voxdaub::throwFx)   check (render->audio.getNumSamples() > r.length() * 2, "throw rings past the word");
+        if (r.effect == voxdaub::chop)      check (r.replacesDry(), "chop replaces the dry word");
+        if (r.effect == voxdaub::dirt)      check (render->audio.getNumSamples() == r.length(), "dirt stays on the word");
+        if (r.effect == voxdaub::doubler)   check (render->audio.getNumSamples() > r.length(), "doubler trails the word slightly");
     }
 
     std::cout << "Editing" << std::endl;
@@ -192,9 +195,26 @@ int main (int argc, char** argv)
     check (allFinite (previewOut), "preview output is finite");
     p.stopPlayback();
 
+    std::cout << "With the song" << std::endl;
+    {
+        ph.playing = true;
+        ph.ppq = 128.0 + 1.5;                      // one and a half beats into the take
+        p.playAll (0);
+        juce::AudioBuffer<float> withSong;
+        runHost (p, silence, block, &withSong);
+        check (p.isPlaying(), "preview follows the host transport");
+        check (allFinite (withSong), "transport-followed output is finite");
+        const double expected = 1.5 * p.getSamplesPerBeat() + block;
+        check (std::abs (p.getPlayheadSample() - expected) < (double) block, "preview sits on the host timeline");
+        ph.playing = false;                        // stopping the DAW ends the preview
+        runHost (p, silence, block);
+        check (! p.isPlaying(), "preview stops when the transport stops");
+        ph.ppq = 128.0;
+    }
+
     std::cout << "Export" << std::endl;
     const auto result = p.exportStems();
-    check (result.files.size() == bleu::numEffects + 1, "one stem per brush plus Vox Edit (" + juce::String (result.files.size()) + ")");
+    check (result.files.size() == voxdaub::numEffects + 1, "one stem per brush plus Vox Edit (" + juce::String (result.files.size()) + ")");
     check (result.dropText.startsWith ("Drop stems at Bar"), "drop position: " + result.dropText);
     juce::AudioFormatManager fm;
     fm.registerBasicFormats();
@@ -216,7 +236,7 @@ int main (int argc, char** argv)
     p.getStateInformation (state);
     check (state.getSize() > 1000, "state carries the take (" + juce::String ((int) state.getSize() / 1024) + " KB)");
     {
-        BleuProcessor q;
+        VoxDaubProcessor q;
         q.setStateInformation (state.getData(), (int) state.getSize());
         q.prepareToPlay (sr, block);
         check (q.getRegions().size() == p.getRegions().size(), "strokes restored");
@@ -224,7 +244,7 @@ int main (int argc, char** argv)
         q.renderIfNeeded();
         check (q.getRender (firstId) != nullptr, "restored strokes render");
 
-        BleuProcessor r44;
+        VoxDaubProcessor r44;
         r44.prepareToPlay (44100.0, block);
         r44.setStateInformation (state.getData(), (int) state.getSize());
         const double ratio = 44100.0 / sr;
@@ -235,33 +255,33 @@ int main (int argc, char** argv)
     std::cout << "UI" << std::endl;
     {
         std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor());
-        auto* editor = dynamic_cast<BleuEditor*> (ed.get());
+        auto* editor = dynamic_cast<VoxDaubEditor*> (ed.get());
         p.setSelectedId (p.getRegions()[2].id);
         editor->getMain().tick();
         editor->getMain().getCanvas().fitAll();
-        snapshot (*editor, snapDir.getChildFile ("bleu_main.png"));
+        snapshot (*editor, snapDir.getChildFile ("voxdaub_main.png"));
 
-        editor->getMain().getPie().open ({ 600.0f, 320.0f }, 0, bleu::throwFx, false);
+        editor->getMain().getPie().open ({ 600.0f, 320.0f }, 0, voxdaub::throwFx, false);
         editor->getMain().getPie().hoverAt ({ 600.0f + 80.0f, 320.0f - 40.0f });
         for (int i = 0; i < 12; ++i) juce::MessageManager::getInstance()->runDispatchLoopUntil (20);
-        snapshot (*editor, snapDir.getChildFile ("bleu_pie.png"));
+        snapshot (*editor, snapDir.getChildFile ("voxdaub_pie.png"));
         editor->getMain().getPie().close();
 
         p.setSelectedId (0);
         editor->getMain().tick();
-        snapshot (*editor, snapDir.getChildFile ("bleu_brush.png"));
+        snapshot (*editor, snapDir.getChildFile ("voxdaub_brush.png"));
 
         editor->getMain().startTour();
-        snapshot (*editor, snapDir.getChildFile ("bleu_tour1.png"));
+        snapshot (*editor, snapDir.getChildFile ("voxdaub_tour1.png"));
         editor->getMain().getTour().showStep (2);
-        snapshot (*editor, snapDir.getChildFile ("bleu_tour3.png"));
+        snapshot (*editor, snapDir.getChildFile ("voxdaub_tour3.png"));
         ed.reset();
 
-        BleuProcessor empty;
+        VoxDaubProcessor empty;
         empty.prepareToPlay (sr, block);
         std::unique_ptr<juce::AudioProcessorEditor> ed2 (empty.createEditor());
-        dynamic_cast<BleuEditor*> (ed2.get())->getMain().tick();
-        snapshot (*ed2, snapDir.getChildFile ("bleu_empty.png"));
+        dynamic_cast<VoxDaubEditor*> (ed2.get())->getMain().tick();
+        snapshot (*ed2, snapDir.getChildFile ("voxdaub_empty.png"));
     }
 
     std::cout << (failures == 0 ? "\nALL TESTS PASSED" : "\nFAILURES: " + std::to_string (failures)) << std::endl;

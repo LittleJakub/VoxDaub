@@ -1,6 +1,6 @@
 #include "DSP.h"
 
-namespace bvx
+namespace vdx
 {
 
 namespace
@@ -714,4 +714,4 @@ void fade (juce::AudioBuffer<float>& buf, int start, int length, bool fadeIn)
     }
 }
 
-} // namespace bvx
+} // namespace vdx

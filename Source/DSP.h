@@ -6,7 +6,7 @@
 
 // Offline renderers. Everything here runs on the message thread on a captured
 // take, which is how the plugin keeps zero latency on the live signal.
-namespace bvx
+namespace vdx
 {
 
 struct ReverbSettings
@@ -106,7 +106,7 @@ juce::Range<int> detectWord (const juce::AudioBuffer<float>& take, int numValidS
 void safetyNormalise (juce::AudioBuffer<float>& buffer, float ceiling = 0.98f);
 
 //==============================================================================
-// Bleu Vox additions. All offline, all operate on a stereo copy of one painted region.
+// VoxDaub additions. All offline, all operate on a stereo copy of one painted region.
 
 float peakOf (const juce::AudioBuffer<float>& b);
 
@@ -142,4 +142,4 @@ void setWidth (juce::AudioBuffer<float>& buf, float width);
 // Raised cosine fade over the given span (in or out).
 void fade (juce::AudioBuffer<float>& buf, int start, int length, bool fadeIn);
 
-} // namespace bvx
+} // namespace vdx

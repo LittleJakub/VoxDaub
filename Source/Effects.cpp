@@ -1,7 +1,7 @@
 #include "Effects.h"
 #include "DSP.h"
 
-namespace bleu
+namespace voxdaub
 {
 
 namespace
@@ -9,6 +9,7 @@ namespace
     const juce::StringArray noteLengths  { "1/16", "1/8", "1/4", "1/2", "1 Bar", "2 Bars", "4 Bars" };
     const juce::StringArray stutterRates { "1/4", "1/8", "1/8T", "1/16", "1/16T", "1/32", "1/32T", "1/64" };
     const juce::StringArray throwTimes   { "1/16", "1/8", "1/8D", "1/4", "1/4D", "1/2", "1 Bar" };
+    const juce::StringArray chopRates    { "1/8", "1/16", "1/16T", "1/32" };
     const juce::StringArray intervals    { "+3", "+4", "+5", "+7", "+12", "+19", "+24" };
 
     juce::StringArray counts (int from, int to)
@@ -59,8 +60,8 @@ namespace
         const int edge = juce::jmin (len / 4, (int) (0.003 * sr));
         if (edge > 0)
         {
-            bvx::fade (word, 0, edge, true);
-            bvx::fade (word, len - edge, edge, false);
+            vdx::fade (word, 0, edge, true);
+            vdx::fade (word, len - edge, edge, false);
         }
         return word;
     }
@@ -81,8 +82,8 @@ namespace
         const auto m = mono (word);
         const int n = m.getNumSamples();
         juce::AudioBuffer<float> v (2, n), out (2, n);
-        bvx::pitchShift (m.getReadPointer (0), v.getWritePointer (0), n, sr, semis + detuneCents * 0.01f, grainMs);
-        bvx::pitchShift (m.getReadPointer (0), v.getWritePointer (1), n, sr, semis - detuneCents * 0.01f, grainMs * 1.13f);
+        vdx::pitchShift (m.getReadPointer (0), v.getWritePointer (0), n, sr, semis + detuneCents * 0.01f, grainMs);
+        vdx::pitchShift (m.getReadPointer (0), v.getWritePointer (1), n, sr, semis - detuneCents * 0.01f, grainMs * 1.13f);
 
         const float a = 0.5f + 0.5f * width, b = 0.5f - 0.5f * width;
         for (int i = 0; i < n; ++i)
@@ -152,6 +153,7 @@ juce::String ParamDef::format (float v) const
         case Fmt::percent:   return juce::String (juce::roundToInt (v * 100.0f)) + "%";
         case Fmt::decibels:  return (v > 0.05f ? "+" : "") + juce::String (v, 1) + " dB";
         case Fmt::seconds:   return juce::String (v, v < 10.0f ? 2 : 1) + " s";
+        case Fmt::milliseconds: return juce::String (juce::roundToInt (v)) + " ms";
         case Fmt::hertz:     return v >= 1000.0f ? juce::String (v / 1000.0f, 1) + " kHz" : juce::String (juce::roundToInt (v)) + " Hz";
         case Fmt::semitones: return (v > 0.0f ? "+" : "") + juce::String (juce::roundToInt (v)) + " st";
         case Fmt::cents:     return juce::String (juce::roundToInt (v)) + " ct";
@@ -169,8 +171,8 @@ juce::String ParamDef::format (float v) const
 //==============================================================================
 const std::vector<EffectDef>& effects()
 {
-    // Colours: the take itself is painted in ultramarine; strokes take Klein's
-    // other pigments (rose, gold) plus a few signal colours that read on raw canvas.
+    // Colours: the take itself is painted in cadmium; strokes take rose, gold
+    // and a few signal colours that read on raw canvas.
     static const std::vector<EffectDef> list
     {
         { backverb, "Backverb", "swells into the word", juce::Colour (0xffe0457b), false,
@@ -235,6 +237,24 @@ const std::vector<EffectDef>& effects()
             { "curve", "Curve", 0.3f, 4.0f, 1.2f, 1.0f, Fmt::plain, {} },
             unit ("reverb", "Reverb", 0.15f),
             level (0.0f) } },
+
+        { chop, "Chop", "cuts the word in time", juce::Colour (0xffa4d12b), true,
+          { choice ("rate", "Rate", chopRates, 1),
+            choice ("mode", "Mode", { "Half", "Triplet", "Flip" }, 0),
+            unit ("fade", "Fade", 0.25f),
+            level (0.0f) } },
+
+        { dirt, "Dirt", "warm to filthy", juce::Colour (0xffa5643a), false,
+          { unit ("drive", "Drive", 0.45f),
+            unit ("tone", "Tone", 0.55f),
+            unit ("crush", "Crush", 0.2f),
+            level (-3.0f) } },
+
+        { doubler, "Doubler", "two more takes, left and right", juce::Colour (0xff6f9bff), false,
+          { { "detune", "Detune", 0.0f, 30.0f, 10.0f, 0.0f, Fmt::cents, {} },
+            { "delay", "Delay", 0.0f, 40.0f, 15.0f, 0.0f, Fmt::milliseconds, {} },
+            unit ("width", "Width", 0.8f),
+            level (-6.0f) } },
     };
     return list;
 }
@@ -258,14 +278,14 @@ bool Region::replacesDry() const
 {
     if (effect == reverse)
         return idx (*this, 0) == 1; // "On": the reversed word takes the place of the original
-    return bleu::effect (effect).replacesDry;
+    return voxdaub::effect (effect).replacesDry;
 }
 
 juce::ValueTree Region::toTree() const
 {
     juce::ValueTree t ("Stroke");
     t.setProperty ("id", id, nullptr);
-    t.setProperty ("fx", juce::String (bleu::effect (effect).name), nullptr);
+    t.setProperty ("fx", juce::String (voxdaub::effect (effect).name), nullptr);
     t.setProperty ("start", start, nullptr);
     t.setProperty ("end", end, nullptr);
     for (int i = 0; i < maxParams; ++i)
@@ -327,20 +347,20 @@ Render renderRegion (const Region& r, const juce::AudioBuffer<float>& take, int 
             const double lengths[] = { 0.25, 0.5, 1.0, 2.0, c.quartersPerBar, c.quartersPerBar * 2.0, c.quartersPerBar * 4.0 };
             const int swell = juce::jmax (64, (int) std::round (lengths[idx (r, 0)] * beat));
 
-            bvx::ReverbSettings rs;
+            vdx::ReverbSettings rs;
             rs.decaySecs = val (r, 1);
             rs.size      = val (r, 2);
             rs.highCutHz = val (r, 3);
             rs.lowCutHz  = 120.0f;
 
-            bvx::BackverbOptions opt;
+            vdx::BackverbOptions opt;
             opt.wet = 0.85f;
             opt.dry = 0.0f;           // the word already plays on the user's own track
             opt.chokeAtWord = true;
             opt.panFrom = -val (r, 4);
             opt.panTo   =  val (r, 4);
             opt.tail    =  val (r, 5);
-            out.audio = bvx::makeBackverb (word, sr, rs, swell, opt);
+            out.audio = vdx::makeBackverb (word, sr, rs, swell, opt);
             out.offset = -swell;
             break;
         }
@@ -348,7 +368,7 @@ Render renderRegion (const Region& r, const juce::AudioBuffer<float>& take, int 
         case stutter:
         {
             static constexpr double rates[] = { 1.0, 0.5, 1.0 / 3.0, 0.25, 1.0 / 6.0, 0.125, 1.0 / 12.0, 0.0625 };
-            bvx::StutterSettings st;
+            vdx::StutterSettings st;
             st.repeats     = idx (r, 0) + 1;
             st.stepSamples = rates[idx (r, 1)] * beat;
             st.beatSamples = beat;
@@ -358,11 +378,11 @@ Render renderRegion (const Region& r, const juce::AudioBuffer<float>& take, int 
             st.pitch       = val (r, 5);
 
             int leadIn = 0;
-            auto full = bvx::makeStutter (word, sr, st, leadIn);
+            auto full = vdx::makeStutter (word, sr, st, leadIn);
             out.audio.setSize (2, leadIn);
             for (int ch = 0; ch < 2; ++ch)
                 out.audio.copyFrom (ch, 0, full, ch, 0, leadIn);
-            bvx::fade (out.audio, leadIn - juce::jmin (leadIn / 4, (int) (0.005 * sr)), juce::jmin (leadIn / 4, (int) (0.005 * sr)), false);
+            vdx::fade (out.audio, leadIn - juce::jmin (leadIn / 4, (int) (0.005 * sr)), juce::jmin (leadIn / 4, (int) (0.005 * sr)), false);
             out.offset = -leadIn;
             break;
         }
@@ -370,13 +390,13 @@ Render renderRegion (const Region& r, const juce::AudioBuffer<float>& take, int 
         case throwFx:
         {
             const double times[] = { 0.25, 0.5, 0.75, 1.0, 1.5, 2.0, c.quartersPerBar };
-            bvx::ThrowSettings ts;
+            vdx::ThrowSettings ts;
             ts.delaySamples = times[idx (r, 0)] * beat;
             ts.feedback = val (r, 1);
             ts.tone     = val (r, 2);
             ts.pingPong = val (r, 3);
             ts.reverb   = val (r, 4);
-            out.audio = bvx::makeThrow (word, sr, ts);
+            out.audio = vdx::makeThrow (word, sr, ts);
             break;
         }
 
@@ -384,7 +404,7 @@ Render renderRegion (const Region& r, const juce::AudioBuffer<float>& take, int 
         {
             out.audio = pitchedPair (word, sr, val (r, 0), val (r, 1), val (r, 4), 62.0f);
             const float drive = 1.0f + val (r, 2) * 8.0f, makeup = 1.0f / std::tanh (drive);
-            const float peak = juce::jmax (1.0e-4f, bvx::peakOf (out.audio));
+            const float peak = juce::jmax (1.0e-4f, vdx::peakOf (out.audio));
             for (int ch = 0; ch < 2; ++ch)
             {
                 auto* d = out.audio.getWritePointer (ch);
@@ -404,17 +424,17 @@ Render renderRegion (const Region& r, const juce::AudioBuffer<float>& take, int 
             filter (out.audio, juce::IIRCoefficients::makeHighPass (sr, 180.0 + air * 500.0, 0.7));
             filter (out.audio, juce::IIRCoefficients::makeHighShelf (sr, juce::jmin (sr * 0.4, 6500.0), 0.7, juce::Decibels::decibelsToGain (air * 8.0f)));
             if (val (r, 2) > 0.001f)
-                out.audio = bvx::addReverb (out.audio, sr, val (r, 2), 0.9f, 3.5f);
+                out.audio = vdx::addReverb (out.audio, sr, val (r, 2), 0.9f, 3.5f);
             break;
         }
 
         case reverse:
         {
             out.audio = reversed (word);
-            bvx::fade (out.audio, 0, (int) (len * (0.05f + 0.9f * val (r, 2))), true);
+            vdx::fade (out.audio, 0, (int) (len * (0.05f + 0.9f * val (r, 2))), true);
             if (val (r, 1) > 0.001f)
-                out.audio = bvx::addReverb (out.audio, sr, val (r, 1), 0.75f, 2.5f);
-            bvx::panBuffer (out.audio, val (r, 3));
+                out.audio = vdx::addReverb (out.audio, sr, val (r, 1), 0.75f, 2.5f);
+            vdx::panBuffer (out.audio, val (r, 3));
             const int pos = idx (r, 0);
             out.offset = pos == 0 ? -len : pos == 1 ? 0 : len;
             break;
@@ -423,16 +443,91 @@ Render renderRegion (const Region& r, const juce::AudioBuffer<float>& take, int 
         case radio:
         {
             out.audio = std::move (word);
-            bvx::applyRadio (out.audio, sr, val (r, 0), val (r, 1), val (r, 2), val (r, 3));
-            bvx::setWidth (out.audio, val (r, 4));
+            vdx::applyRadio (out.audio, sr, val (r, 0), val (r, 1), val (r, 2), val (r, 3));
+            vdx::setWidth (out.audio, val (r, 4));
             break;
         }
 
         case tapestop:
         {
-            out.audio = bvx::makeTapeStop (word, idx (r, 0) == 1, val (r, 1));
+            out.audio = vdx::makeTapeStop (word, idx (r, 0) == 1, val (r, 1));
             if (val (r, 2) > 0.001f)
-                out.audio = bvx::addReverb (out.audio, sr, val (r, 2), 0.6f, 1.5f);
+                out.audio = vdx::addReverb (out.audio, sr, val (r, 2), 0.6f, 1.5f);
+            break;
+        }
+
+        case chop:
+        {
+            static constexpr double chopSlots[] = { 0.5, 0.25, 1.0 / 6.0, 0.125 };
+            const int slice = juce::jmax (64, (int) std::round (chopSlots[idx (r, 0)] * beat));
+            const int mode = idx (r, 1);
+            const int fadeN = juce::jlimit (1, 512, (int) std::round ((0.5f + 12.0f * val (r, 2)) * 0.001 * sr));
+            out.audio.setSize (2, len);
+            out.audio.clear();
+            for (int start = 0; start < len; start += slice)
+            {
+                const int n = juce::jmin (slice, len - start);
+                const int k = start / slice;
+                bool keep = true, flip = false;
+                if (mode == 0)      keep = (k % 2) == 0;   // Half: keep every other slice
+                else if (mode == 1) keep = (k % 3) != 2;   // Triplet: two of three
+                else                flip = (k % 2) == 1;   // Flip: alternate slices reversed
+                if (! keep)
+                    continue;
+                for (int ch = 0; ch < 2; ++ch)
+                {
+                    auto* d = out.audio.getWritePointer (ch) + start;
+                    const auto* s = word.getReadPointer (ch) + start;
+                    if (flip) for (int i = 0; i < n; ++i) d[i] = s[n - 1 - i];
+                    else      for (int i = 0; i < n; ++i) d[i] = s[i];
+                }
+                const int f = juce::jmin (fadeN, n / 2);
+                if (f > 0)
+                {
+                    vdx::fade (out.audio, start, f, true);
+                    vdx::fade (out.audio, start + n - f, f, false);
+                }
+            }
+            break;
+        }
+
+        case dirt:
+        {
+            out.audio = word;
+            const float drive = 1.0f + val (r, 0) * 24.0f;
+            const float peak = juce::jmax (1.0e-4f, vdx::peakOf (out.audio));
+            const float makeup = 1.0f / std::tanh (juce::jmax (0.001f, drive * 0.8f));
+            for (int ch = 0; ch < 2; ++ch)
+            {
+                auto* d = out.audio.getWritePointer (ch);
+                for (int i = 0; i < len; ++i)
+                    d[i] = std::tanh (d[i] / peak * drive) * makeup * peak;
+            }
+            filter (out.audio, juce::IIRCoefficients::makeHighPass (sr, 90.0, 0.7));
+            filter (out.audio, juce::IIRCoefficients::makeLowPass (sr, juce::jmin (sr * 0.45, 500.0 * std::pow (28.0, (double) val (r, 1))), 0.7));
+            if (val (r, 2) > 0.001f)
+            {
+                const float steps = std::pow (2.0f, 15.0f - 12.0f * val (r, 2)); // ~16 -> 4 bits
+                for (int ch = 0; ch < 2; ++ch)
+                {
+                    auto* d = out.audio.getWritePointer (ch);
+                    for (int i = 0; i < len; ++i)
+                        d[i] = std::round (d[i] * steps) / steps;
+                }
+            }
+            break;
+        }
+
+        case doubler:
+        {
+            const float delayMs = val (r, 1);
+            auto pair = pitchedPair (word, sr, 0.0f, val (r, 0), val (r, 2), 90.0f);
+            const int dL = (int) std::round (delayMs * 0.001 * sr);
+            const int dR = (int) std::round (delayMs * 1.7 * 0.001 * sr);
+            out.audio.setSize (2, len + juce::jmax (dL, dR));
+            out.audio.clear();
+            out.audio.copyFrom (0, dL, pair, 0, 0, len);
+            out.audio.copyFrom (1, dR, pair, 1, 0, len);
             break;
         }
 
@@ -445,4 +540,4 @@ Render renderRegion (const Region& r, const juce::AudioBuffer<float>& take, int 
     return out;
 }
 
-} // namespace bleu
+} // namespace voxdaub

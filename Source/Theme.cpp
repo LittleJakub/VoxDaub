@@ -5,7 +5,21 @@ namespace theme
 
 namespace
 {
-    juce::Font named (const char* family, const char* style, float h)
+    const juce::StringArray& installedFamilies()
+    {
+        static const juce::StringArray all = juce::Font::findAllTypefaceNames();
+        return all;
+    }
+
+    juce::String pickFamily (std::initializer_list<const char*> wanted, const juce::String& fallback)
+    {
+        for (auto* w : wanted)
+            if (installedFamilies().contains (w))
+                return juce::String (w);
+        return fallback;
+    }
+
+    juce::Font named (const juce::String& family, const juce::String& style, float h)
     {
         return juce::Font (juce::FontOptions (family, style, h));
     }
@@ -31,22 +45,27 @@ namespace
 
 juce::Font display (float height, bool heavy)
 {
-    return named ("Avenir Next Condensed", heavy ? "Bold" : "Medium", height);
+    static const auto fam = pickFamily ({ "Bahnschrift", "Avenir Next Condensed", "Segoe UI", "Helvetica Neue" },
+                                        juce::Font::getDefaultSansSerifFontName());
+    return named (fam, heavy ? "Bold" : "Regular", height);
 }
 
 juce::Font body (float height, bool bold)
 {
-    return named ("Avenir Next", bold ? "Demi Bold" : "Medium", height);
+    static const auto fam = pickFamily ({ "Segoe UI", "Avenir Next", "Helvetica Neue" }, juce::Font::getDefaultSansSerifFontName());
+    return named (fam, bold ? "Bold" : "Regular", height);
 }
 
 juce::Font mono (float height, bool bold)
 {
-    return named ("Menlo", bold ? "Bold" : "Regular", height);
+    static const auto fam = pickFamily ({ "Consolas", "Menlo", "Courier New" }, juce::Font::getDefaultMonospacedFontName());
+    return named (fam, bold ? "Bold" : "Regular", height);
 }
 
 juce::Font caps (float height)
 {
-    return named ("Avenir Next", "Demi Bold", height).withExtraKerningFactor (0.16f);
+    static const auto fam = pickFamily ({ "Segoe UI", "Avenir Next", "Helvetica Neue" }, juce::Font::getDefaultSansSerifFontName());
+    return named (fam, "Bold", height).withExtraKerningFactor (0.16f);
 }
 
 //==============================================================================
@@ -117,7 +136,7 @@ juce::Image makeCanvasTexture (int w, int h, int seed)
         }
     }
 
-    // Ultramarine splashes, kept to the margins so they never fight the take.
+    // Cadmium splashes, kept to the margins so they never fight the take.
     juce::Graphics g (im);
     for (int i = 0; i < 140; ++i)
     {
@@ -125,7 +144,7 @@ juce::Image makeCanvasTexture (int w, int h, int seed)
         const float y = top ? rng.nextFloat() * h * 0.16f : h - rng.nextFloat() * h * 0.16f;
         const float x = rng.nextFloat() * (float) w;
         const float s = 0.6f + std::pow (rng.nextFloat(), 3.0f) * 4.5f;
-        g.setColour (colours::ultramarine.withAlpha (0.10f + rng.nextFloat() * 0.35f));
+        g.setColour (colours::cadmium.withAlpha (0.10f + rng.nextFloat() * 0.35f));
         g.fillEllipse (x, y, s, s * (0.6f + rng.nextFloat() * 0.8f));
     }
     for (int i = 0; i < 7; ++i)
@@ -136,7 +155,7 @@ juce::Image makeCanvasTexture (int w, int h, int seed)
         stroke.startNewSubPath (x, y);
         stroke.quadraticTo (x + len * 0.5f, y + std::sin (ang) * len * 0.5f + (rng.nextFloat() - 0.5f) * 8.0f,
                             x + len, y + std::sin (ang) * len);
-        g.setColour (colours::ultramarine.withAlpha (0.08f + rng.nextFloat() * 0.10f));
+        g.setColour (colours::cadmium.withAlpha (0.08f + rng.nextFloat() * 0.10f));
         g.strokePath (stroke, juce::PathStrokeType (1.0f + rng.nextFloat() * 3.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
     }
     return im;
@@ -150,7 +169,7 @@ juce::Image makeVoidTexture (int w, int h)
 
     auto glow = [&] (float cx, float cy, float r, float alpha)
     {
-        juce::ColourGradient grad (colours::ultramarine.withAlpha (alpha), cx, cy, colours::ultramarine.withAlpha (0.0f), cx + r, cy, true);
+        juce::ColourGradient grad (colours::cadmium.withAlpha (alpha), cx, cy, colours::cadmium.withAlpha (0.0f), cx + r, cy, true);
         g.setGradientFill (grad);
         g.fillEllipse (cx - r, cy - r, r * 2.0f, r * 2.0f);
     };
@@ -284,6 +303,39 @@ void drawGlyph (juce::Graphics& g, int id, juce::Rectangle<float> r, juce::Colou
             break;
         }
 
+        case 8: // chop: a word sliced on a grid
+            for (int i = 0; i < 5; ++i)
+            {
+                const float cx = x + w * (0.1f + 0.2f * (float) i);
+                const float half = i % 2 == 0 ? h * 0.44f : h * 0.2f;
+                p.startNewSubPath (cx, y + h * 0.5f - half);
+                p.lineTo (cx, y + h * 0.5f + half);
+            }
+            break;
+
+        case 9: // dirt: a waveform gone furry
+            p.startNewSubPath (x, y + h * 0.5f);
+            for (int i = 1; i <= 14; ++i)
+            {
+                const float tt = (float) i / 14.0f;
+                const float sp = i % 2 == 0 ? 1.0f : -1.0f;
+                p.lineTo (x + w * tt, y + h * (0.5f - sp * (0.12f + 0.3f * tt)));
+            }
+            break;
+
+        case 10: // doubler: two voices side by side
+            for (int v = 0; v < 2; ++v)
+            {
+                const float yy = y + h * (v == 0 ? 0.33f : 0.67f);
+                p.startNewSubPath (x, yy + std::sin ((v == 0 ? 0.0f : 0.9f)) * h * 0.12f);
+                for (int i = 1; i <= 24; ++i)
+                {
+                    const float tt = (float) i / 24.0f;
+                    p.lineTo (x + w * tt, yy + std::sin (juce::MathConstants<float>::twoPi * (tt * 2.0f + (v == 0 ? 0.0f : 0.22f))) * h * 0.13f);
+                }
+            }
+            break;
+
         default:
             break;
     }
@@ -384,7 +436,7 @@ LookAndFeel::LookAndFeel()
 {
     setColour (juce::PopupMenu::backgroundColourId, colours::panel);
     setColour (juce::PopupMenu::textColourId, colours::text);
-    setColour (juce::PopupMenu::highlightedBackgroundColourId, colours::ultramarine);
+    setColour (juce::PopupMenu::highlightedBackgroundColourId, colours::cadmium);
     setColour (juce::PopupMenu::highlightedTextColourId, colours::text);
     setColour (juce::TextEditor::backgroundColourId, colours::panel);
     setColour (juce::TextEditor::textColourId, colours::text);
@@ -415,7 +467,7 @@ void LookAndFeel::drawPopupMenuItem (juce::Graphics& g, const juce::Rectangle<in
     auto r = area.reduced (4, 1);
     if (isHighlighted && isActive)
     {
-        g.setColour (colours::ultramarine);
+        g.setColour (colours::cadmium);
         g.fillRoundedRectangle (r.toFloat(), 4.0f);
     }
 

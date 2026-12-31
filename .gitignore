@@ -10,3 +10,4 @@ cmake-build-*/
 *.xcuserstate
 xcuserdata/
 dist/
+packaging/windows/stage/

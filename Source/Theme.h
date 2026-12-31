@@ -2,24 +2,24 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
-// Visual language: Klein's void (deep ink-blue chassis), raw canvas (the take is painted on it
-// in ultramarine pigment), gold leaf for instrumentation, and thin HUD lines for the future.
+// Visual language: a painter's studio at night. Ink-black chassis, raw canvas (the take is
+// painted on it in cadmium oil pigment), warm gold for instrumentation, thin HUD lines.
 namespace theme
 {
     namespace colours
     {
-        const juce::Colour voidBg     { 0xff05060f };
-        const juce::Colour panel      { 0xff0b0d1d };
-        const juce::Colour panelHi    { 0xff12152b };
-        const juce::Colour border     { 0xff1c2142 };
-        const juce::Colour ultramarine{ 0xff0b2fa6 };
-        const juce::Colour ultraBright{ 0xff2f5bff };
-        const juce::Colour gold       { 0xffcfa94e };
+        const juce::Colour voidBg     { 0xff08080a };
+        const juce::Colour panel      { 0xff111114 };
+        const juce::Colour panelHi    { 0xff1b1b20 };
+        const juce::Colour border     { 0xff2c2c35 };
+        const juce::Colour cadmium    { 0xffc8451f };
+        const juce::Colour cadmiumBright{ 0xffff6a3a };
+        const juce::Colour gold       { 0xffe2bd74 };
         const juce::Colour rose       { 0xffe0457b };
-        const juce::Colour canvas     { 0xffece5d3 };
-        const juce::Colour graphite   { 0xff272a3a };
-        const juce::Colour text       { 0xffe9e7f3 };
-        const juce::Colour textDim    { 0xff8a8fb2 };
+        const juce::Colour canvas     { 0xffeee5d2 };
+        const juce::Colour graphite   { 0xff2b2d36 };
+        const juce::Colour text       { 0xfff3eee4 };
+        const juce::Colour textDim    { 0xff9c9488 };
         const juce::Colour record     { 0xffff3d55 };
     }
 
@@ -34,12 +34,12 @@ namespace theme
     const juce::Image& grain();
     void fillWithGrain (juce::Graphics&, const juce::Path&, juce::Colour, float grainOpacity = 1.0f);
 
-    // Raw canvas with weave and a few ultramarine splashes, rendered once per size.
+    // Raw canvas with weave and a few cadmium splashes, rendered once per size.
     juce::Image makeCanvasTexture (int w, int h, int seed);
-    // The chassis: void black-blue with faint pigment haze.
+    // The chassis: ink black with faint pigment haze.
     juce::Image makeVoidTexture (int w, int h);
 
-    // An irregular pigment blob, like a dab of IKB with a dry brush.
+    // An irregular pigment blob, like a dab of thick paint from a dry brush.
     juce::Path pigmentBlob (juce::Rectangle<float> area, int seed, float roughness = 0.18f);
     void drawGlyph (juce::Graphics&, int effectId, juce::Rectangle<float> area, juce::Colour, float thickness = 1.6f);
 

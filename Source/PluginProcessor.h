@@ -12,10 +12,10 @@ namespace ParamIDs
     inline constexpr auto bpm    = "bpm";
 }
 
-// Bleu Vox: capture a vocal take, paint effect strokes over it, export one stem per effect.
+// VoxDaub: capture a vocal take, paint effect strokes over it, export one stem per effect.
 // The live signal passes straight through (0 samples latency); every effect is rendered
 // offline on the message thread from the captured take.
-class BleuProcessor : public juce::AudioProcessor,
+class VoxDaubProcessor : public juce::AudioProcessor,
                       private juce::AudioProcessorValueTreeState::Listener
 {
 public:
@@ -23,8 +23,8 @@ public:
 
     static constexpr double maxCaptureSeconds = 180.0;
 
-    BleuProcessor();
-    ~BleuProcessor() override;
+    VoxDaubProcessor();
+    ~VoxDaubProcessor() override;
 
     //==============================================================================
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
@@ -65,10 +65,10 @@ public:
 
     //==============================================================================
     // Strokes (message thread only)
-    const std::vector<bleu::Region>& getRegions() const noexcept { return regions; }
-    const bleu::Region* findRegion (int id) const;
+    const std::vector<voxdaub::Region>& getRegions() const noexcept { return regions; }
+    const voxdaub::Region* findRegion (int id) const;
     int addRegion (int effect, juce::Range<int> range);
-    void updateRegion (const bleu::Region&);
+    void updateRegion (const voxdaub::Region&);
     void removeRegion (int id);
     int duplicateRegion (int id);
     void clearRegions();
@@ -79,8 +79,8 @@ public:
     void setSelectedId (int id);
     int getActiveEffect() const noexcept                 { return activeEffect; }
     void setActiveEffect (int effect);
-    const bleu::Values& getDefaults (int effect) const   { return defaults[(size_t) juce::jlimit (0, (int) bleu::numEffects - 1, effect)]; }
-    void setDefaults (int effect, const bleu::Values&);
+    const voxdaub::Values& getDefaults (int effect) const   { return defaults[(size_t) juce::jlimit (0, (int) voxdaub::numEffects - 1, effect)]; }
+    void setDefaults (int effect, const voxdaub::Values&);
 
     // Call before a user gesture changes strokes; the state before it becomes one undo step.
     void beginEdit();
@@ -95,15 +95,15 @@ public:
     //==============================================================================
     // Rendering
     void renderIfNeeded();
-    const bleu::Render* getRender (int regionId) const;
+    const voxdaub::Render* getRender (int regionId) const;
     juce::uint64 getRenderHash (int regionId) const      { const auto it = cache.find (regionId); return it != cache.end() ? it->second.hash : 0; }
-    bleu::RenderContext getRenderContext() const;
+    voxdaub::RenderContext getRenderContext() const;
 
     //==============================================================================
     // Playback
     void playAll (int fromSample);
     void playRegion (int id);
-    void stopPlayback()                                  { playing.store (false); }
+    void stopPlayback()                                  { playing.store (false); transportFollowing.store (false); }
     bool isPlaying() const noexcept                      { return playing.load(); }
     bool isPlayingRegion() const noexcept                { return playing.load() && playingRegion.load(); }
     // Position of the playhead in take samples (can be negative during a lead-in).
@@ -138,14 +138,14 @@ public:
 private:
     struct Snapshot
     {
-        std::vector<bleu::Region> regions;
+        std::vector<voxdaub::Region> regions;
         int selectedId = 0;
     };
 
     struct CacheEntry
     {
         juce::uint64 hash = 0;
-        bleu::Render render;
+        voxdaub::Render render;
     };
 
     struct Layout
@@ -160,7 +160,7 @@ private:
     void touch()                                                 { mixDirty = true; ++version; }
     void ensureRendered();
     Layout computeLayout (bool snapToBar) const;
-    using RegionFilter = std::function<bool (const bleu::Region&)>;
+    using RegionFilter = std::function<bool (const voxdaub::Region&)>;
     // Gain of the take over a span: 0 where a stroke that replaces it (and passes the filter) sits.
     std::vector<float> dryGain (int from, int length, RegionFilter replaceFilter) const;
     juce::AudioBuffer<float> buildMix (int from, int length, bool includeDry, RegionFilter replaceFilter, RegionFilter fxFilter) const;
@@ -186,9 +186,9 @@ private:
     std::atomic<int> timeSigNum { 4 }, timeSigDen { 4 };
 
     // Strokes.
-    std::vector<bleu::Region> regions;
-    std::array<bleu::Values, bleu::numEffects> defaults;
-    int nextId = 1, selectedId = 0, activeEffect = bleu::backverb;
+    std::vector<voxdaub::Region> regions;
+    std::array<voxdaub::Values, voxdaub::numEffects> defaults;
+    int nextId = 1, selectedId = 0, activeEffect = voxdaub::backverb;
     std::vector<Snapshot> undoStack, redoStack;
     std::map<int, CacheEntry> cache;
     std::atomic<int> version { 0 };
@@ -197,8 +197,8 @@ private:
     // Playback, swapped under a spin lock that the audio thread only ever try-locks.
     juce::SpinLock playLock;
     juce::AudioBuffer<float> playBuffer;
-    std::atomic<bool> playing { false }, playingRegion { false };
+    std::atomic<bool> playing { false }, playingRegion { false }, transportFollowing { false };
     std::atomic<int> playPos { 0 }, playOrigin { 0 };
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (BleuProcessor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (VoxDaubProcessor)
 };

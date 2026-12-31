@@ -8,10 +8,10 @@
 
 // The brushes. Each painted region ("stroke") owns one effect and its own copy of
 // the effect's parameters, so two strokes of the same colour can sound different.
-namespace bleu
+namespace voxdaub
 {
 
-enum class Fmt { percent, decibels, seconds, hertz, semitones, cents, pan, choice, plain };
+enum class Fmt { percent, decibels, seconds, milliseconds, hertz, semitones, cents, pan, choice, plain };
 
 struct ParamDef
 {
@@ -39,6 +39,9 @@ enum EffectId
     reverse,
     radio,
     tapestop,
+    chop,
+    dirt,
+    doubler,
     numEffects
 };
 
@@ -93,4 +96,4 @@ struct Render
 Render renderRegion (const Region&, const juce::AudioBuffer<float>& take, int takeLength, const RenderContext&);
 juce::uint64 renderHash (const Region&, const RenderContext&);
 
-} // namespace bleu
+} // namespace voxdaub

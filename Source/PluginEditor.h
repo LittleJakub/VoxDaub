@@ -26,7 +26,7 @@ public:
 class BrushPill : public juce::Component, public juce::SettableTooltipClient
 {
 public:
-    explicit BrushPill (BleuProcessor&);
+    explicit BrushPill (VoxDaubProcessor&);
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
     void mouseEnter (const juce::MouseEvent&) override  { repaint(); }
@@ -35,14 +35,14 @@ public:
     std::function<void()> onClick;
 
 private:
-    BleuProcessor& vox;
+    VoxDaubProcessor& vox;
 };
 
 // Knob for one stroke parameter (not host-automatable: each stroke owns its values).
 class ParamKnob : public juce::Component
 {
 public:
-    explicit ParamKnob (const bleu::ParamDef&);
+    explicit ParamKnob (const voxdaub::ParamDef&);
     void setValue (float v, bool notify);
     float getValue() const noexcept { return value; }
     bool isDragging() const noexcept { return dragging; }
@@ -54,12 +54,12 @@ public:
     void mouseDoubleClick (const juce::MouseEvent&) override;
     void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
 
-    juce::Colour colour = theme::colours::ultraBright;
+    juce::Colour colour = theme::colours::cadmiumBright;
     std::function<void (float)> onChange;
     std::function<void()> onGestureStart, onGestureEnd;
 
 private:
-    bleu::ParamDef def;
+    voxdaub::ParamDef def;
     float value = 0.0f, dragStartNorm = 0.0f;
     bool dragging = false;
 };
@@ -67,20 +67,20 @@ private:
 class ParamChoice : public juce::Component
 {
 public:
-    explicit ParamChoice (const bleu::ParamDef&);
+    explicit ParamChoice (const voxdaub::ParamDef&);
     void setValue (float v, bool notify);
     float getValue() const noexcept { return value; }
 
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
 
-    juce::Colour colour = theme::colours::ultraBright;
+    juce::Colour colour = theme::colours::cadmiumBright;
     std::function<void (float)> onChange;
     std::function<void()> onGestureStart;
 
 private:
     juce::Rectangle<float> pillBounds() const;
-    bleu::ParamDef def;
+    voxdaub::ParamDef def;
     float value = 0.0f;
 };
 
@@ -96,8 +96,8 @@ public:
     void mouseEnter (const juce::MouseEvent&) override  { repaint(); }
     void mouseExit (const juce::MouseEvent&) override   { repaint(); }
 
-    std::function<BleuProcessor::ExportResult()> exportFiles;
-    std::function<void (const BleuProcessor::ExportResult&, bool dragged)> onExported;
+    std::function<VoxDaubProcessor::ExportResult()> exportFiles;
+    std::function<void (const VoxDaubProcessor::ExportResult&, bool dragged)> onExported;
     std::vector<juce::Colour> dots;
     juce::String label;
 
@@ -109,14 +109,14 @@ private:
 class Inspector : public juce::Component
 {
 public:
-    explicit Inspector (BleuProcessor&);
+    explicit Inspector (VoxDaubProcessor&);
     void refresh();
     void paint (juce::Graphics&) override;
     void resized() override;
     void mouseDown (const juce::MouseEvent&) override;
 
     std::function<void (const juce::String&)> onStatus;
-    std::function<void (const BleuProcessor::ExportResult&, bool)> onExported;
+    std::function<void (const VoxDaubProcessor::ExportResult&, bool)> onExported;
 
 private:
     void rebuild();
@@ -124,7 +124,7 @@ private:
     void showEffectMenu();
     int shownEffect() const;
 
-    BleuProcessor& vox;
+    VoxDaubProcessor& vox;
     int targetId = -1, targetEffect = -1;
     bool gestureOpen = false;
     std::vector<std::unique_ptr<juce::Component>> controls;
@@ -137,14 +137,14 @@ private:
 class TempoBox : public juce::Component
 {
 public:
-    explicit TempoBox (BleuProcessor&);
+    explicit TempoBox (VoxDaubProcessor&);
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
     void mouseDrag (const juce::MouseEvent&) override;
     void mouseDoubleClick (const juce::MouseEvent&) override;
 
 private:
-    BleuProcessor& vox;
+    VoxDaubProcessor& vox;
     float dragStartBpm = 120.0f;
 };
 
@@ -184,7 +184,7 @@ class Main : public juce::Component
 public:
     static constexpr int designW = 1200, designH = 760;
 
-    explicit Main (BleuProcessor&);
+    explicit Main (VoxDaubProcessor&);
     void refresh();
     void tick();
     void paint (juce::Graphics&) override;
@@ -201,9 +201,9 @@ public:
 private:
     void showStatus (const juce::String&);
     void togglePlay();
-    void handleExport (const BleuProcessor::ExportResult&, bool dragged);
+    void handleExport (const VoxDaubProcessor::ExportResult&, bool dragged);
 
-    BleuProcessor& vox;
+    VoxDaubProcessor& vox;
     theme::LookAndFeel lnf;
     juce::Image voidTexture;
 
@@ -228,11 +228,11 @@ private:
 } // namespace ui
 
 //==============================================================================
-class BleuEditor : public juce::AudioProcessorEditor, private juce::Timer
+class VoxDaubEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
-    explicit BleuEditor (BleuProcessor&);
-    ~BleuEditor() override;
+    explicit VoxDaubEditor (VoxDaubProcessor&);
+    ~VoxDaubEditor() override;
 
     void paint (juce::Graphics&) override {}
     void resized() override;
@@ -242,8 +242,8 @@ public:
 private:
     void timerCallback() override;
 
-    BleuProcessor& vox;
+    VoxDaubProcessor& vox;
     ui::Main main { vox };
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (BleuEditor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (VoxDaubEditor)
 };

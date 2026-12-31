@@ -26,7 +26,7 @@ namespace
         return juce::String (m) + ":" + juce::String (seconds - m * 60.0, 1).paddedLeft ('0', 4);
     }
 
-    const bleu::ParamDef outputDef { "output", "Out", -24.0f, 12.0f, 0.0f, 0.0f, bleu::Fmt::decibels, {} };
+    const voxdaub::ParamDef outputDef { "output", "Out", -24.0f, 12.0f, 0.0f, 0.0f, voxdaub::Fmt::decibels, {} };
 }
 
 //==============================================================================
@@ -71,7 +71,7 @@ void Pill::paintButton (juce::Graphics& g, bool highlighted, bool down)
 }
 
 //==============================================================================
-BrushPill::BrushPill (BleuProcessor& p) : vox (p)
+BrushPill::BrushPill (VoxDaubProcessor& p) : vox (p)
 {
     setMouseCursor (juce::MouseCursor::PointingHandCursor);
 }
@@ -85,7 +85,7 @@ void BrushPill::mouseDown (const juce::MouseEvent&)
 void BrushPill::paint (juce::Graphics& g)
 {
     const int e = vox.getActiveEffect();
-    const auto& def = bleu::effect (e);
+    const auto& def = voxdaub::effect (e);
     const auto r = getLocalBounds().toFloat().reduced (0.5f);
 
     g.setColour (colours::panelHi);
@@ -109,7 +109,7 @@ void BrushPill::paint (juce::Graphics& g)
 }
 
 //==============================================================================
-ParamKnob::ParamKnob (const bleu::ParamDef& d) : def (d), value (d.def)
+ParamKnob::ParamKnob (const voxdaub::ParamDef& d) : def (d), value (d.def)
 {
     setMouseCursor (juce::MouseCursor::UpDownResizeCursor);
 }
@@ -220,7 +220,7 @@ void ParamKnob::paint (juce::Graphics& g)
 }
 
 //==============================================================================
-ParamChoice::ParamChoice (const bleu::ParamDef& d) : def (d), value (d.def)
+ParamChoice::ParamChoice (const voxdaub::ParamDef& d) : def (d), value (d.def)
 {
     setMouseCursor (juce::MouseCursor::PointingHandCursor);
 }
@@ -329,8 +329,8 @@ void DragOut::paint (juce::Graphics& g)
 
     if (on)
     {
-        // Klein's triad: ultramarine, rose, gold.
-        juce::ColourGradient grad (colours::ultramarine.brighter (over ? 0.35f : 0.15f), r.getX(), r.getCentreY(),
+        // The pigment triad: cadmium, rose, gold.
+        juce::ColourGradient grad (colours::cadmium.brighter (over ? 0.35f : 0.15f), r.getX(), r.getCentreY(),
                                    colours::gold, r.getRight(), r.getCentreY(), false);
         grad.addColour (0.6, colours::rose);
         g.setGradientFill (grad);
@@ -409,7 +409,7 @@ void DragOut::mouseUp (const juce::MouseEvent& e)
 }
 
 //==============================================================================
-Inspector::Inspector (BleuProcessor& p) : vox (p)
+Inspector::Inspector (VoxDaubProcessor& p) : vox (p)
 {
     for (auto* b : { &hearIt, &duplicate, &remove, &makeDefault, &reset })
         addAndMakeVisible (b);
@@ -427,7 +427,7 @@ Inspector::Inspector (BleuProcessor& p) : vox (p)
         if (const auto* r = vox.findRegion (targetId))
         {
             vox.setDefaults (r->effect, r->values);
-            if (onStatus) onStatus (juce::String ("New ") + bleu::effect (r->effect).name + " strokes will use these settings");
+            if (onStatus) onStatus (juce::String ("New ") + voxdaub::effect (r->effect).name + " strokes will use these settings");
         }
     };
     reset.onClick = [this]
@@ -442,7 +442,7 @@ Inspector::Inspector (BleuProcessor& p) : vox (p)
         }
         else
         {
-            vox.setDefaults (e, bleu::defaultValues (e));
+            vox.setDefaults (e, voxdaub::defaultValues (e));
         }
     };
 
@@ -463,7 +463,7 @@ int Inspector::shownEffect() const
 void Inspector::rebuild()
 {
     controls.clear();
-    const auto& def = bleu::effect (targetEffect);
+    const auto& def = voxdaub::effect (targetEffect);
 
     for (size_t i = 0; i < def.params.size(); ++i)
     {
@@ -538,10 +538,10 @@ void Inspector::refresh()
     for (auto* b : { &hearIt, &duplicate, &remove, &makeDefault })
         b->setEnabled (hasRegion);
     dragStroke.setEnabled (hasRegion && vox.getRender (targetId) != nullptr);
-    dragStroke.dots = { bleu::effect (targetEffect).colour };
+    dragStroke.dots = { voxdaub::effect (targetEffect).colour };
 
     hearIt.lit = vox.isPlayingRegion();
-    hearIt.accent = bleu::effect (targetEffect).colour;
+    hearIt.accent = voxdaub::effect (targetEffect).colour;
     reset.label = hasRegion ? "Use defaults" : "Reset";
     repaint();
 }
@@ -579,7 +579,7 @@ void Inspector::resized()
 void Inspector::paint (juce::Graphics& g)
 {
     const int e = shownEffect();
-    const auto& def = bleu::effect (e);
+    const auto& def = voxdaub::effect (e);
     const bool hasRegion = vox.findRegion (targetId) != nullptr;
     const auto r = getLocalBounds().toFloat();
 
@@ -633,7 +633,7 @@ void Inspector::mouseDown (const juce::MouseEvent& e)
 void Inspector::showEffectMenu()
 {
     juce::PopupMenu menu;
-    for (const auto& def : bleu::effects())
+    for (const auto& def : voxdaub::effects())
         menu.addColouredItem (def.id + 1, def.name, def.colour, true, def.id == shownEffect());
 
     juce::Component::SafePointer<Inspector> safe (this);
@@ -657,7 +657,7 @@ void Inspector::showEffectMenu()
 }
 
 //==============================================================================
-TempoBox::TempoBox (BleuProcessor& p) : vox (p)
+TempoBox::TempoBox (VoxDaubProcessor& p) : vox (p)
 {
     setMouseCursor (juce::MouseCursor::UpDownResizeCursor);
 }
@@ -775,14 +775,14 @@ void TourOverlay::paint (juce::Graphics& g)
     {
         // A little brush wheel, so the gesture has a face.
         const auto c = juce::Point<float> (r.getRight() - 46.0f, r.getY() + 46.0f);
-        const int n = bleu::numEffects;
+        const int n = voxdaub::numEffects;
         const float w = juce::MathConstants<float>::twoPi / (float) n;
         for (int i = 0; i < n; ++i)
         {
             juce::Path seg;
             seg.addPieSegment (juce::Rectangle<float> (92.0f, 92.0f).withCentre (c), (float) i * w - w * 0.5f + 0.03f,
                                (float) i * w + w * 0.5f - 0.03f, 0.38f);
-            fillWithGrain (g, seg, bleu::effect (i).colour, 1.2f);
+            fillWithGrain (g, seg, voxdaub::effect (i).colour, 1.2f);
         }
         g.setColour (colours::voidBg);
         g.fillEllipse (juce::Rectangle<float> (30.0f, 30.0f).withCentre (c));
@@ -806,7 +806,7 @@ void TourOverlay::paint (juce::Graphics& g)
     const auto mouse = getMouseXYRelative().toFloat();
     const auto next = nextBounds(), skip = skipBounds();
     const bool last = index == (int) steps.size() - 1;
-    g.setColour (colours::ultramarine.brighter (next.contains (mouse) ? 0.35f : 0.15f));
+    g.setColour (colours::cadmium.brighter (next.contains (mouse) ? 0.35f : 0.15f));
     g.fillRoundedRectangle (next, 18.0f);
     g.setColour (colours::text);
     g.setFont (body (13.5f, true));
@@ -845,7 +845,7 @@ void TourOverlay::mouseDown (const juce::MouseEvent& e)
 }
 
 //==============================================================================
-Main::Main (BleuProcessor& p) : vox (p)
+Main::Main (VoxDaubProcessor& p) : vox (p)
 {
     setLookAndFeel (&lnf);
     setWantsKeyboardFocus (false);
@@ -887,7 +887,7 @@ Main::Main (BleuProcessor& p) : vox (p)
     pie.setVisible (true);
 
     capture.accent = colours::record;
-    play.accent = colours::ultraBright;
+    play.accent = colours::cadmiumBright;
     play.filled = true;
     zoomOut.setTooltip ("Zoom out");
     zoomIn.setTooltip ("Zoom in");
@@ -906,7 +906,7 @@ Main::Main (BleuProcessor& p) : vox (p)
     zoomFit.onClick = [this] { canvas.fitAll(); };
     folder.onClick = []
     {
-        auto root = BleuProcessor::getExportRoot();
+        auto root = VoxDaubProcessor::getExportRoot();
         root.createDirectory();
         root.startAsProcess();
     };
@@ -955,8 +955,8 @@ juce::PropertiesFile& Main::settings()
     static std::unique_ptr<juce::PropertiesFile> file = []
     {
         juce::PropertiesFile::Options o;
-        o.applicationName = "Bleu Vox";
-        o.folderName = "skinboy.pro";
+        o.applicationName = "VoxDaub";
+        o.folderName = "VoxDaub";
         o.filenameSuffix = ".settings";
         o.osxLibrarySubFolder = "Application Support";
         return std::make_unique<juce::PropertiesFile> (o);
@@ -974,7 +974,7 @@ void Main::startTour()
         { canvas.getBounds().toFloat(), "Paint on the voice",
           "Drag across the take to paint the current brush, or click a word to paint exactly that word. Drag a stroke's ends to change its length, its body to move it." },
         { canvas.getBounds().toFloat(), "Effects live in the wheel",
-          "Once there's a take, right-click on it (or click and hold) to open the brush wheel. Pick a colour to change brush; open it over a stroke to recolour that stroke. Keys 1-8 switch brush too.", true },
+          "Once there's a take, right-click on it (or click and hold) to open the brush wheel. Pick a colour to change brush; open it over a stroke to recolour that stroke. Keys 1-9 and 0 switch brush too, and [ ] step through them all.", true },
         { inspector.getBounds().toFloat(), "Shape each stroke",
           "Every stroke keeps its own settings. With no stroke selected, these knobs set the defaults for the current brush. Double-click a stroke to hear it." },
         { dragStems.getBounds().toFloat(), "Stems out",
@@ -1025,16 +1025,16 @@ void Main::paint (juce::Graphics& g)
 {
     g.drawImageAt (voidTexture, 0, 0);
 
-    // Logo: a monochrome dab of ultramarine and the wordmark.
+    // Logo: a dab of cadmium pigment and the wordmark.
     auto blob = pigmentBlob ({ 22.0f, 18.0f, 40.0f, 40.0f }, 1957, 0.2f);
-    fillWithGrain (g, blob, colours::ultramarine.brighter (0.15f), 1.4f);
+    fillWithGrain (g, blob, colours::cadmium.brighter (0.15f), 1.4f);
     g.setColour (colours::text);
     g.setFont (display (32.0f));
-    g.drawText ("BLEU", juce::Rectangle<float> (74.0f, 12.0f, 120.0f, 36.0f), juce::Justification::centredLeft);
-    const float bleuW = juce::GlyphArrangement::getStringWidth (display (32.0f), "BLEU");
-    g.setColour (colours::ultraBright.brighter (0.25f));
+    g.drawText ("VOX", juce::Rectangle<float> (74.0f, 12.0f, 120.0f, 36.0f), juce::Justification::centredLeft);
+    const float voxW = juce::GlyphArrangement::getStringWidth (display (32.0f), "VOX");
+    g.setColour (colours::cadmiumBright.brighter (0.2f));
     g.setFont (display (32.0f, false));
-    g.drawText ("VOX", juce::Rectangle<float> (78.0f + bleuW, 12.0f, 100.0f, 36.0f), juce::Justification::centredLeft);
+    g.drawText ("DAUB", juce::Rectangle<float> (78.0f + voxW, 12.0f, 140.0f, 36.0f), juce::Justification::centredLeft);
     g.setColour (colours::gold.withAlpha (0.85f));
     g.setFont (caps (8.5f));
     g.drawText (theme::u8 ("VOCAL PIGMENT FX  \xc2\xb7  PAINT  \xc2\xb7  RENDER  \xc2\xb7  STEMS"), juce::Rectangle<float> (75.0f, 44.0f, 320.0f, 14.0f),
@@ -1060,7 +1060,7 @@ void Main::paint (juce::Graphics& g)
     if (len > 0)
     {
         int stems = 0;
-        for (int e = 0; e < bleu::numEffects; ++e)
+        for (int e = 0; e < voxdaub::numEffects; ++e)
             stems += vox.countRegions (e) > 0 ? 1 : 0;
         left << "TAKE " << formatTime (len / vox.getSampleRate()) << theme::u8 ("   \xc2\xb7   ") << (int) vox.getRegions().size()
              << (vox.getRegions().size() == 1 ? " STROKE" : " STROKES") << theme::u8 ("   \xc2\xb7   ") << stems << (stems == 1 ? " STEM" : " STEMS");
@@ -1082,7 +1082,7 @@ void Main::paint (juce::Graphics& g)
 
     g.setColour (colours::textDim.withAlpha (0.5f));
     g.setFont (caps (8.5f));
-    g.drawText (juce::String ("BLEU VOX ") + JucePlugin_VersionString, footer, juce::Justification::centred);
+    g.drawText (juce::String ("VOXDAUB ") + JucePlugin_VersionString, footer, juce::Justification::centred);
 }
 
 void Main::showStatus (const juce::String& s)
@@ -1100,7 +1100,7 @@ void Main::togglePlay()
         vox.playAll (canvas.getCursorSample());
 }
 
-void Main::handleExport (const BleuProcessor::ExportResult& r, bool dragged)
+void Main::handleExport (const VoxDaubProcessor::ExportResult& r, bool dragged)
 {
     if (r.files.isEmpty())
     {
@@ -1127,7 +1127,7 @@ void Main::refresh()
     dragStems.setEnabled (! vox.getRegions().empty());
 
     dragStems.dots.clear();
-    for (const auto& def : bleu::effects())
+    for (const auto& def : voxdaub::effects())
         if (vox.countRegions (def.id) > 0)
             dragStems.dots.push_back (def.colour);
     dragStems.repaint();
@@ -1145,9 +1145,9 @@ void Main::tick()
     vox.renderIfNeeded();
 
     const auto state = vox.getCaptureState();
-    capture.lit = state != BleuProcessor::CaptureState::idle;
-    capture.blink = state == BleuProcessor::CaptureState::armed;
-    capture.label = state == BleuProcessor::CaptureState::recording ? "Stop" : state == BleuProcessor::CaptureState::armed ? "Armed" : "Capture";
+    capture.lit = state != VoxDaubProcessor::CaptureState::idle;
+    capture.blink = state == VoxDaubProcessor::CaptureState::armed;
+    capture.label = state == VoxDaubProcessor::CaptureState::recording ? "Stop" : state == VoxDaubProcessor::CaptureState::armed ? "Armed" : "Capture";
     capture.repaint();
 
     const bool playingAll = vox.isPlaying() && ! vox.isPlayingRegion();
@@ -1158,7 +1158,7 @@ void Main::tick()
         play.repaint();
     }
 
-    const bool live = state != BleuProcessor::CaptureState::idle || vox.isPlaying();
+    const bool live = state != VoxDaubProcessor::CaptureState::idle || vox.isPlaying();
     if (vox.getVersion() != lastVersion || live)
     {
         lastVersion = vox.getVersion();
@@ -1174,7 +1174,7 @@ void Main::tick()
 } // namespace ui
 
 //==============================================================================
-BleuEditor::BleuEditor (BleuProcessor& p) : AudioProcessorEditor (p), vox (p)
+VoxDaubEditor::VoxDaubEditor (VoxDaubProcessor& p) : AudioProcessorEditor (p), vox (p)
 {
     addAndMakeVisible (main);
     setResizable (true, true);
@@ -1186,19 +1186,19 @@ BleuEditor::BleuEditor (BleuProcessor& p) : AudioProcessorEditor (p), vox (p)
     startTimerHz (30);
 }
 
-BleuEditor::~BleuEditor()
+VoxDaubEditor::~VoxDaubEditor()
 {
     main.setLookAndFeel (nullptr);
 }
 
-void BleuEditor::resized()
+void VoxDaubEditor::resized()
 {
     const float scale = (float) getWidth() / (float) ui::Main::designW;
     main.setTransform (juce::AffineTransform::scale (scale));
     main.setBounds (0, 0, ui::Main::designW, ui::Main::designH);
 }
 
-void BleuEditor::timerCallback()
+void VoxDaubEditor::timerCallback()
 {
     main.tick();
 }

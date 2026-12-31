@@ -56,7 +56,7 @@ int PieMenu::sliceAt (juce::Point<float> pos) const
     if (r < innerRadius * 0.85f || r > outerRadius + 40.0f)
         return -1;
 
-    const int n = bleu::numEffects;
+    const int n = voxdaub::numEffects;
     const float w = juce::MathConstants<float>::twoPi / (float) n;
     float a = std::atan2 (d.x, -d.y);
     if (a < 0.0f)
@@ -137,7 +137,7 @@ void PieMenu::paint (juce::Graphics& g)
     g.addTransform (juce::AffineTransform::scale (0.84f + 0.16f * p, 0.84f + 0.16f * p, centre.x, centre.y));
     g.setOpacity (p);
 
-    const int n = bleu::numEffects;
+    const int n = voxdaub::numEffects;
     const float w = juce::MathConstants<float>::twoPi / (float) n, gap = 0.018f;
     const float rMid = (innerRadius + outerRadius) * 0.5f + 4.0f;
 
@@ -154,7 +154,7 @@ void PieMenu::paint (juce::Graphics& g)
 
     for (int i = 0; i < n; ++i)
     {
-        const auto& def = bleu::effect (i);
+        const auto& def = voxdaub::effect (i);
         const float mid = (float) i * w;
         const juce::Point<float> dir (std::sin (mid), -std::cos (mid));
         const bool hot = i == hover;
@@ -193,7 +193,7 @@ void PieMenu::paint (juce::Graphics& g)
     g.setColour (colours::gold.withAlpha (0.7f));
     g.drawEllipse (core, 1.0f);
 
-    const auto& shown = bleu::effect (hover >= 0 ? hover : current);
+    const auto& shown = voxdaub::effect (hover >= 0 ? hover : current);
     auto text = core.reduced (10.0f, core.getHeight() * 0.2f);
     g.setColour (hover >= 0 ? shown.colour.brighter (0.25f) : colours::textDim);
     g.setFont (display (15.0f));
@@ -207,7 +207,7 @@ void PieMenu::paint (juce::Graphics& g)
 }
 
 //==============================================================================
-PaintCanvas::PaintCanvas (BleuProcessor& p, PieMenu& m) : vox (p), pie (m)
+PaintCanvas::PaintCanvas (VoxDaubProcessor& p, PieMenu& m) : vox (p), pie (m)
 {
     setWantsKeyboardFocus (true);
     viewLen = vox.getSampleRate() * 8.0;
@@ -357,7 +357,7 @@ void PaintCanvas::columnEnvelope (int x, float& peak, float& rms) const
     rms = juce::jmin (peak, std::sqrt (acc / (float) juce::jmax (1, 2 * (i1 - i0))) * 1.2f);
 }
 
-float PaintCanvas::ghostAt (const bleu::Region& r, const bleu::Render& render, double s0, double s1)
+float PaintCanvas::ghostAt (const voxdaub::Region& r, const voxdaub::Render& render, double s0, double s1)
 {
     auto& gp = ghosts[r.id];
     const auto h = vox.getRenderHash (r.id);
@@ -426,12 +426,12 @@ void PaintCanvas::refresh()
 
     const int state = (int) vox.getCaptureState();
     const int len = vox.getCaptureLength();
-    if (state == (int) BleuProcessor::CaptureState::recording)
+    if (state == (int) VoxDaubProcessor::CaptureState::recording)
     {
         viewStart = 0.0;
         viewLen = juce::jmax ((double) len, vox.getSampleRate() * 8.0) * 1.04;
     }
-    else if (lastCaptureState == (int) BleuProcessor::CaptureState::recording || (lastLength <= 0 && len > 0))
+    else if (lastCaptureState == (int) VoxDaubProcessor::CaptureState::recording || (lastLength <= 0 && len > 0))
     {
         fitAll();
     }
@@ -459,7 +459,7 @@ void PaintCanvas::burst (int regionId)
     if (const auto* r = vox.findRegion (regionId))
     {
         const float x0 = (float) sampleToX (r->start), x1 = (float) sampleToX (r->end);
-        const auto c = bleu::effect (r->effect).colour;
+        const auto c = voxdaub::effect (r->effect).colour;
         for (int i = 0; i < 6; ++i)
             spawn ({ x0 + (x1 - x0) * rng.nextFloat(), (float) paintArea.getCentreY() + (rng.nextFloat() - 0.5f) * 60.0f }, c, 8, 4.0f);
     }
@@ -503,14 +503,14 @@ PaintCanvas::Area PaintCanvas::areaAt (juce::Point<float> p) const
     return Area::none;
 }
 
-juce::Rectangle<float> PaintCanvas::chipBounds (const bleu::Region& r) const
+juce::Rectangle<float> PaintCanvas::chipBounds (const voxdaub::Region& r) const
 {
     const float x0 = (float) sampleToX (r.start), x1 = (float) sampleToX (r.end);
     const float minW = r.id == vox.getSelectedId() ? 46.0f : 30.0f;
     return { x0, (float) paintArea.getBottom() - chipRow + (chipRow - chipH) * 0.5f, juce::jmax (x1 - x0, minW), chipH };
 }
 
-juce::Rectangle<float> PaintCanvas::closeBounds (const bleu::Region& r) const
+juce::Rectangle<float> PaintCanvas::closeBounds (const voxdaub::Region& r) const
 {
     return chipBounds (r).removeFromRight (chipH).reduced (2.0f);
 }
@@ -521,7 +521,7 @@ PaintCanvas::Hit PaintCanvas::hitAt (juce::Point<float> p) const
         return {};
 
     // Selected stroke wins, then the most recent one on top.
-    std::vector<const bleu::Region*> order;
+    std::vector<const voxdaub::Region*> order;
     for (auto it = vox.getRegions().rbegin(); it != vox.getRegions().rend(); ++it)
         order.push_back (&*it);
     std::stable_partition (order.begin(), order.end(), [this] (const auto* r) { return r->id == vox.getSelectedId(); });
@@ -579,7 +579,7 @@ void PaintCanvas::mouseDown (const juce::MouseEvent& e)
         return;
     }
 
-    if (area != Area::paint || vox.getCaptureLength() <= 0 || vox.getCaptureState() != BleuProcessor::CaptureState::idle)
+    if (area != Area::paint || vox.getCaptureLength() <= 0 || vox.getCaptureState() != VoxDaubProcessor::CaptureState::idle)
         return;
 
     downHit = hitAt (e.position);
@@ -673,7 +673,7 @@ void PaintCanvas::mouseDrag (const juce::MouseEvent& e)
                 updated.end = juce::jmax (a + minLen, b);
                 vox.updateRegion (updated);
             }
-            spawn (e.position, bleu::effect (vox.getActiveEffect()).colour, 3, 2.6f);
+            spawn (e.position, voxdaub::effect (vox.getActiveEffect()).colour, 3, 2.6f);
             break;
         }
 
@@ -700,7 +700,7 @@ void PaintCanvas::mouseDrag (const juce::MouseEvent& e)
             if (drag == Drag::resizeLeft) r.start = juce::jmin ((int) s, r.end - minLen);
             else                          r.end = juce::jmax ((int) s, r.start + minLen);
             vox.updateRegion (r);
-            spawn (e.position, bleu::effect (r.effect).colour, 1, 1.5f);
+            spawn (e.position, voxdaub::effect (r.effect).colour, 1, 1.5f);
             break;
         }
 
@@ -850,9 +850,21 @@ bool PaintCanvas::keyPressed (const juce::KeyPress& k)
         if (pie.isOpen()) pie.close(); else vox.setSelectedId (0);
         return true;
     }
-    if (c >= '1' && c <= '8')
+    if (c >= '1' && c <= '9')
     {
         vox.setActiveEffect (c - '1');
+        return true;
+    }
+    if (c == '0')
+    {
+        vox.setActiveEffect (9);
+        return true;
+    }
+    if (c == '[' || c == ']')
+    {
+        const int n = (int) voxdaub::numEffects;
+        const int d = c == ']' ? 1 : -1;
+        vox.setActiveEffect ((vox.getActiveEffect() + d + n) % n);
         return true;
     }
     if (c == '+' || c == '=') { zoomBy (1.5); return true; }
@@ -887,14 +899,14 @@ void PaintCanvas::paintOverview (juce::Graphics& g)
         for (int x = 0; x < w; ++x) p.lineTo (ov.getX() + (float) x, mid - v[(size_t) x] * half);
         for (int x = w - 1; x >= 0; --x) p.lineTo (ov.getX() + (float) x, mid + v[(size_t) x] * half);
         p.closeSubPath();
-        g.setColour (colours::ultraBright.withAlpha (0.75f));
+        g.setColour (colours::cadmiumBright.withAlpha (0.75f));
         g.fillPath (p);
 
         for (const auto& r : vox.getRegions())
         {
             const float x0 = ov.getX() + (float) ((r.start - ext.getStart()) / ext.getLength()) * ov.getWidth();
             const float x1 = ov.getX() + (float) ((r.end - ext.getStart()) / ext.getLength()) * ov.getWidth();
-            g.setColour (bleu::effect (r.effect).colour);
+            g.setColour (voxdaub::effect (r.effect).colour);
             g.fillRoundedRectangle (x0, ov.getBottom() - 3.0f, juce::jmax (2.0f, x1 - x0), 3.0f, 1.0f);
         }
     }
@@ -967,11 +979,11 @@ void PaintCanvas::paintGrid (juce::Graphics& g)
 void PaintCanvas::paintEmpty (juce::Graphics& g)
 {
     const auto pa = paintArea.toFloat();
-    const bool armed = vox.getCaptureState() == BleuProcessor::CaptureState::armed;
+    const bool armed = vox.getCaptureState() == VoxDaubProcessor::CaptureState::armed;
 
     const float left = pa.getCentreX() - 330.0f;
     auto blob = pigmentBlob (juce::Rectangle<float> (150.0f, 112.0f).withCentre ({ left + 75.0f, pa.getCentreY() - 6.0f }), 33, 0.22f);
-    fillWithGrain (g, blob, colours::ultramarine, 1.4f);
+    fillWithGrain (g, blob, colours::cadmium, 1.4f);
 
     const float tx = left + 190.0f, tw = 470.0f;
     g.setColour (colours::graphite);
@@ -988,7 +1000,7 @@ void PaintCanvas::paintEmpty (juce::Graphics& g)
     text.draw (g, { tx, pa.getCentreY() - 8.0f, tw, 80.0f });
 }
 
-void PaintCanvas::paintRegion (juce::Graphics& g, const bleu::Region& r, const juce::Path& voice, const juce::Path& ribbons,
+void PaintCanvas::paintRegion (juce::Graphics& g, const voxdaub::Region& r, const juce::Path& voice, const juce::Path& ribbons,
                                bool selected, bool hovered)
 {
     const auto pa = paintArea.toFloat();
@@ -996,7 +1008,7 @@ void PaintCanvas::paintRegion (juce::Graphics& g, const bleu::Region& r, const j
     if (x1 < pa.getX() - 40.0f || x0 > pa.getRight() + 40.0f)
         return;
 
-    const auto& def = bleu::effect (r.effect);
+    const auto& def = voxdaub::effect (r.effect);
     const auto c = def.colour;
     const auto body = juce::Rectangle<float> (x0, pa.getY(), x1 - x0, pa.getHeight() - chipRow);
     const float midY = pa.getY() + (pa.getHeight() - chipRow) * 0.5f;
@@ -1131,7 +1143,7 @@ void PaintCanvas::paint (juce::Graphics& g)
                     gv[(size_t) i] = std::pow (juce::jmin (1.0f, v / maxPeak), 0.72f);
                 }
                 const auto ghost = envelopePath (gv, midY, halfH);
-                const auto c = bleu::effect (r.effect).colour;
+                const auto c = voxdaub::effect (r.effect).colour;
                 g.setColour (c.withAlpha (0.20f));
                 g.fillPath (ghost);
                 g.setColour (c.withAlpha (0.65f));
@@ -1149,9 +1161,9 @@ void PaintCanvas::paint (juce::Graphics& g)
                 ribbons.addPath (e);
             }
 
-            g.setColour (colours::ultramarine.withAlpha (0.10f));
+            g.setColour (colours::cadmium.withAlpha (0.10f));
             g.strokePath (voice, juce::PathStrokeType (6.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-            fillWithGrain (g, voice, colours::ultramarine, 1.3f);
+            fillWithGrain (g, voice, colours::cadmium, 1.3f);
             g.setColour (colours::canvas.withAlpha (0.30f));
             g.strokePath (ribbons, juce::PathStrokeType (0.7f));
             g.setColour (colours::graphite.withAlpha (0.22f));
@@ -1165,7 +1177,7 @@ void PaintCanvas::paint (juce::Graphics& g)
                 paintRegion (g, *r, voice, ribbons, true, true);
 
             // First-stroke hint.
-            if (vox.getRegions().empty() && vox.getCaptureState() == BleuProcessor::CaptureState::idle)
+            if (vox.getRegions().empty() && vox.getCaptureState() == VoxDaubProcessor::CaptureState::idle)
             {
                 const auto msg = theme::u8 ("Right-click (or hold) on the take to choose an effect  \xc2\xb7  drag to paint");
                 const auto f = body (12.5f, true);
@@ -1181,7 +1193,7 @@ void PaintCanvas::paint (juce::Graphics& g)
             }
 
             // Recording head.
-            if (vox.getCaptureState() == BleuProcessor::CaptureState::recording)
+            if (vox.getCaptureState() == VoxDaubProcessor::CaptureState::recording)
             {
                 const float x = (float) sampleToX (len);
                 g.setColour (colours::record);

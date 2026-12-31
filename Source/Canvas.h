@@ -50,7 +50,7 @@ private:
 class PaintCanvas : public juce::Component, private juce::Timer
 {
 public:
-    PaintCanvas (BleuProcessor&, PieMenu&);
+    PaintCanvas (VoxDaubProcessor&, PieMenu&);
 
     std::function<void (const juce::String&)> onHint;
     std::function<void()> onPlayToggle;
@@ -103,19 +103,19 @@ private:
     void zoomAround (double factor, double anchorSample);
     void updatePeaks();
     void columnEnvelope (int x, float& peak, float& rms) const;
-    float ghostAt (const bleu::Region&, const bleu::Render&, double s0, double s1);
+    float ghostAt (const voxdaub::Region&, const voxdaub::Render&, double s0, double s1);
     juce::Path envelopePath (const std::vector<float>& v, float midY, float halfH) const;
-    juce::Rectangle<float> chipBounds (const bleu::Region&) const;
-    juce::Rectangle<float> closeBounds (const bleu::Region&) const;
+    juce::Rectangle<float> chipBounds (const voxdaub::Region&) const;
+    juce::Rectangle<float> closeBounds (const voxdaub::Region&) const;
     void spawn (juce::Point<float> at, juce::Colour, int count, float speed);
 
     void paintOverview (juce::Graphics&);
     void paintRuler (juce::Graphics&);
     void paintGrid (juce::Graphics&);
     void paintEmpty (juce::Graphics&);
-    void paintRegion (juce::Graphics&, const bleu::Region&, const juce::Path& voice, const juce::Path& ribbons, bool selected, bool hovered);
+    void paintRegion (juce::Graphics&, const voxdaub::Region&, const juce::Path& voice, const juce::Path& ribbons, bool selected, bool hovered);
 
-    BleuProcessor& vox;
+    VoxDaubProcessor& vox;
     PieMenu& pie;
 
     juce::Rectangle<int> overviewArea, rulerArea, paintArea;
@@ -136,7 +136,7 @@ private:
     juce::uint32 downTime = 0;
     bool mouseIsDown = false, moved = false, editBegun = false;
     double anchorSample = 0.0;
-    bleu::Region dragOrigin;
+    voxdaub::Region dragOrigin;
     int paintingId = 0;
     double overviewGrab = 0.0;
 
