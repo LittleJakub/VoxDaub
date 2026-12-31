@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=VoxDaub
+GenericName=Vocal effects plug-in
+Comment=Paint vocal effects onto any word and export aligned stems
+Exec=voxdaub
+Icon=voxdaub
+Terminal=false
+Categories=AudioVideo;Audio;Midi;
+Keywords=audio;vocal;effects;vst3;music;
+StartupWMClass=VoxDaub

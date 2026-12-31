@@ -4,22 +4,23 @@
 
 **Paint vocal effects onto any word — then drag them into your DAW as stems.**
 
-VoxDaub is an open-source vocal effects plug-in for **Windows (VST3)** and a fork of
-[Bleu Vox](https://github.com/LlomenYT/bleu-vox) by [skinboy.pro](https://skinboy.pro).
+VoxDaub is an open-source vocal effects plug-in for **Windows, macOS and Linux** (VST3; AU on macOS)
+and a fork of [Bleu Vox](https://github.com/LlomenYT/bleu-vox) by [skinboy.pro](https://skinboy.pro).
 Capture a vocal take, brush a colour over a word, hear it change, then drag the effect
 straight back into your session — every effect comes out as its own file, already lined up.
 
-![VoxDaub](docs/screenshots/v1.1.2/main.png)
+![VoxDaub](docs/screenshots/v1.1.3/main.png)
 
 ![license AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)
-![platform Windows VST3](https://img.shields.io/badge/platform-Windows%20VST3-2ea44f)
+![platforms Windows macOS Linux](https://img.shields.io/badge/platform-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-2ea44f)
 ![fork of Bleu Vox](https://img.shields.io/badge/fork%20of-Bleu%20Vox-e0457b)
 [![latest release](https://img.shields.io/github/v/release/LittleJakub/VoxDaub?sort=semver&include_prereleases)](../../releases/latest)
 
 ## Contents
 
 - [What's different in this fork](#whats-different-in-this-fork)
-- [Install on Windows](#install-on-windows)
+- [Install](#install)
+  - [Windows](#windows) · [macOS](#macos) · [Linux (.deb)](#linux-deb)
 - [How to use](#how-to-use)
 - [The brushes (11)](#the-brushes-11)
 - [Shortcuts](#shortcuts)
@@ -38,8 +39,9 @@ VoxDaub keeps what makes Bleu Vox good — the paint-on-the-voice workflow, the 
 pass-through, the per-stroke parameters and the aligned stem export — and rebuilds it around
 **Windows VST3 users**:
 
-- **Windows-first.** A one-click installer that drops a 64-bit `VoxDaub.vst3` into
-  `C:\Program Files\Common Files\VST3` (plus a standalone app), built and tested with MSVC and FL Studio.
+- **Installers for all three desktop platforms.** Windows (`VoxDaub-<version>-win64-setup.exe`),
+  macOS (`VoxDaub-<version>-macOS.pkg`, universal VST3 + AU) and Linux (`voxdaub_<version>_amd64.deb`);
+  each includes the plug-in and a standalone app. Windows is the primary, FL Studio-tested target.
 - **Three extra brushes** to complete the set: **Chop**, **Dirt** and **Doubler** — eleven in total.
 - **Hear it with the beat.** The preview follows the host transport, so you can audition the
   painted take in time with the song in FL Studio.
@@ -55,21 +57,63 @@ pass-through, the per-stroke parameters and the aligned stem export — and rebu
 
 ---
 
-## Install on Windows
+## Install
 
-1. Download **`VoxDaub-<version>-win64-setup.exe`** from [Releases](../../releases/latest).
-2. Run it (accept the admin prompt). It installs:
+Downloads are on the **[Releases page](../../releases/latest)**.
+
+| System | Installer | Installs |
+|---|---|---|
+| Windows 10/11 (64-bit) | `VoxDaub-<version>-win64-setup.exe` | VST3 + standalone |
+| macOS 11+ (Intel + Apple Silicon) | `VoxDaub-<version>-macOS.pkg` | VST3 + AU + standalone |
+| Linux x86_64 (Ubuntu / Debian / Mint) | `voxdaub_<version>_amd64.deb` | VST3 + standalone + app-menu entry |
+
+### Windows
+
+1. Download **`VoxDaub-<version>-win64-setup.exe`** and run it (accept the admin prompt). It installs:
    - `C:\Program Files\Common Files\VST3\VoxDaub.vst3` — the plug-in (VST3, 64-bit)
    - `C:\Program Files\VoxDaub\VoxDaub.exe` — a standalone version to try it without a DAW
-3. In **FL Studio → Options → Manage plugins → Find more plugins** (or *Scan*) to pick up the new VST3.
-4. Insert **VoxDaub** on a mixer effect slot of your vocal track — it is listed under
+   - a Start-menu entry, the app icon and an uninstaller
+2. In **FL Studio → Options → Manage plugins → Find more plugins** (or *Scan*) to pick up the new VST3.
+3. Insert **VoxDaub** on a mixer effect slot of your vocal track — it is listed under
    **Effects → VST3 → manufacturer VoxDaub**.
 
-**Manual install:** copy the `VoxDaub.vst3` folder from the release build into
-`C:\Program Files\Common Files\VST3\`. **Uninstall:** *Add or remove programs → VoxDaub*.
+**Manual install:** copy the `VoxDaub.vst3` folder into `C:\Program Files\Common Files\VST3\`.
+**Uninstall:** *Add or remove programs → VoxDaub*.
 
-> macOS users: the original [Bleu Vox installer](https://github.com/LlomenYT/bleu-vox) is macOS-only and
-> still works; VoxDaub also builds on macOS from source (VST3 + AU) — see [Build from source](#build-from-source).
+### macOS
+
+1. Download **`VoxDaub-<version>-macOS.pkg`** and double-click it.
+2. The package installs:
+   - `VoxDaub.vst3` → `/Library/Audio/Plug-Ins/VST3/`
+   - `VoxDaub.component` → `/Library/Audio/Plug-Ins/Components/` (Audio Unit)
+   - `VoxDaub.app` → `/Applications/` (standalone)
+3. Rescan plug-ins in your host (FL Studio for macOS, Logic Pro, Ableton Live, REAPER, …) and pick
+   **VoxDaub** — manufacturer *VoxDaub*.
+
+> The `.pkg` is not notarised (no paid Apple Developer ID). If macOS blocks the first launch, allow it in
+> **System Settings → Privacy & Security → Open Anyway**, or right-click the app → *Open*. If Gatekeeper
+> still refuses: `xattr -dr com.apple.quarantine /Applications/VoxDaub.app`.
+> You can also build it yourself — see [Build from source](#build-from-source).
+
+### Linux (.deb)
+
+For Ubuntu 22.04+ / Debian 12+ / Linux Mint 21+ on x86_64:
+
+```sh
+sudo apt install ./voxdaub_<version>_amd64.deb
+```
+
+This installs:
+
+- `/usr/lib/vst3/VoxDaub.vst3` — the VST3 plug-in (copy the bundle to `~/.vst3/` to install it per-user instead)
+- `/usr/bin/voxdaub` — the standalone app, with a **VoxDaub** app-menu entry and icon
+
+Point your host at `/usr/lib/vst3` and rescan (REAPER, Ardour, Bitwig Studio, Carla, …). Runtime
+dependencies (`libasound2`, `libfreetype6`, `libfontconfig1`, `libx11-6`, `libxext6`, `libgl1`) are declared
+in the package and pulled in by `apt`. **Uninstall:** `sudo apt remove voxdaub`.
+
+The `.deb` is built on Ubuntu, so it runs on Ubuntu 22.04 and newer (and matching Debian/Mint). For other
+distributions use [Build from source](#build-from-source).
 
 ---
 
@@ -81,7 +125,7 @@ Put VoxDaub on the insert where your vocal plays through (FL Studio: mixer effec
 Press **Capture**, then start playback in your DAW. Stopping the transport ends the take.
 Up to **3 minutes** can be captured; your live signal always passes through untouched.
 
-![Empty state](docs/screenshots/v1.1.2/empty.png)
+![Empty state](docs/screenshots/v1.1.3/empty.png)
 
 ### 2. Pick a brush and paint the word
 
@@ -92,7 +136,7 @@ Pick a colour, then:
 - **click a word** to paint that whole word automatically — no need to cut it first,
 - paint as many colours as you like on the same word; they layer.
 
-![Brush wheel](docs/screenshots/v1.1.2/wheel.png)
+![Brush wheel](docs/screenshots/v1.1.3/wheel.png)
 
 Shortcuts: `1`–`9` and `0` pick the first ten brushes, `[` and `]` step through all eleven.
 
@@ -106,7 +150,7 @@ defaults, and **Make default** copies a stroke's values back to the brush.
 - **Delete** removes it, **Ctrl/Cmd+Z** undoes, **Ctrl/Cmd+D** duplicates
 - double-click a stroke to hear it in context
 
-![Chop stroke selected](docs/screenshots/v1.1.2/chop.png)
+![Chop stroke selected](docs/screenshots/v1.1.3/chop.png)
 
 ### 4. Hear it with the beat
 
@@ -126,7 +170,7 @@ same position. The footer tells you where: *Drop stems at Bar 32*.
 - Radio, Tape Stop, Chop and Reverse in *On* mode **replace** the word. For those a **VoxDaub Edit** stem
   is also exported: your take with those words cut out, ready to use in place of the original track.
 
-![Brush defaults](docs/screenshots/v1.1.2/brushes.png)
+![Brush defaults](docs/screenshots/v1.1.3/brushes.png)
 
 ### Resizing the window
 
@@ -162,7 +206,7 @@ The take (24-bit FLAC), the strokes, per-brush values and the active brush are s
 If the sample rate changes, the take and strokes are resampled. First open shows a 5-step tour; the `?`
 button replays it.
 
-![Tour](docs/screenshots/v1.1.2/tour.png)
+![Tour](docs/screenshots/v1.1.3/tour.png)
 
 ---
 
@@ -184,34 +228,78 @@ button replays it.
 
 ## Build from source
 
-Needs **CMake ≥ 3.22**, **Visual Studio 2022 Build Tools** (C++ workload) and the JUCE 8 submodule.
+Works on **Windows**, **macOS** and **Linux** with **CMake ≥ 3.22** and a C++17 compiler. JUCE is
+included as a git submodule.
 
 ```sh
 git clone --recurse-submodules https://github.com/LittleJakub/VoxDaub.git
 cd VoxDaub
-cmake -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+```
+
+### Windows
+
+Needs **Visual Studio 2022 Build Tools** (C++ workload).
+
+```powershell
+cmake -B build -A x64 -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 cmake --build build --config Release --target VoxDaub_VST3 VoxDaub_Standalone VoxDaubTests
 ```
 
-- VST3: `build/VoxDaub_artefacts/Release/VST3/VoxDaub.vst3`
-- Standalone: `build/VoxDaub_artefacts/Release/Standalone/VoxDaub.exe`
+- VST3: `build\VoxDaub_artefacts\Release\VST3\VoxDaub.vst3`
+- Standalone: `build\VoxDaub_artefacts\Release\Standalone\VoxDaub.exe`
 - Configure with `-DVOXDAUB_COPY_PLUGIN=ON` (elevated) to also copy the VST3 to the system folder.
+- **Installer** (Inno Setup 6): copy the two artefacts into `packaging\windows\stage\` (VST3 folder +
+  `Standalone\VoxDaub.exe`), then:
+
+```powershell
+ISCC.exe /DVERSION=1.1.3 packaging\windows\voxdaub.iss   # -> dist\VoxDaub-1.1.3-win64-setup.exe
+```
+
+### macOS
+
+Needs the Xcode command line tools. The default build is universal (arm64 + x86_64).
+
+```sh
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+cmake --build build --target VoxDaub_VST3 VoxDaub_AU VoxDaub_Standalone VoxDaubTests
+./packaging/build_pkg.sh          # -> dist/VoxDaub-1.1.3-macOS.pkg
+```
+
+Outputs: `build/VoxDaub_artefacts/Release/VST3/VoxDaub.vst3`,
+`build/VoxDaub_artefacts/Release/AU/VoxDaub.component`,
+`build/VoxDaub_artefacts/Release/Standalone/VoxDaub.app`.
+
+### Linux
+
+Needs g++ or clang and the JUCE development packages:
+
+```sh
+sudo apt install libasound2-dev libfreetype-dev libfontconfig1-dev libgl1-mesa-dev \
+  libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev \
+  libxrender-dev ninja-build
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+cmake --build build --target VoxDaub_VST3 VoxDaub_Standalone VoxDaubTests
+./packaging/linux/build_deb.sh build     # -> dist/voxdaub_1.1.3_amd64.deb
+```
+
+Outputs: `build/VoxDaub_artefacts/Release/VST3/VoxDaub.vst3` and
+`build/VoxDaub_artefacts/Release/Standalone/VoxDaub`. To try the plug-in without installing, copy the
+`VoxDaub.vst3` bundle into `~/.vst3/`.
+
+### Tests and CI
 
 **Tests** — renders every brush, exports stems, checks undo, session state and transport follow, and
 writes PNG snapshots of the UI:
 
 ```sh
+# Windows
 build\VoxDaubTests_artefacts\Release\VoxDaubTests.exe snapshots
+# macOS / Linux
+./build/VoxDaubTests_artefacts/Release/VoxDaubTests snapshots
 ```
 
-**Installer** (Inno Setup 6) — after copying the artefacts into `packaging\windows\stage\`:
-
-```powershell
-ISCC.exe /DVERSION=1.1.2 packaging\windows\voxdaub.iss   # -> dist\VoxDaub-1.1.1-win64-setup.exe
-```
-
-**macOS**: `cmake -B build -G Xcode -DCMAKE_POLICY_VERSION_MINIMUM=3.5`, build
-`VoxDaub_VST3 VoxDaub_AU VoxDaub_Standalone`, then `./packaging/build_pkg.sh` for a `.pkg`.
+CI (`.github/workflows/build.yml`) builds and runs the tests on **Windows, macOS and Linux** for every push
+and tag, builds the Windows installer, macOS `.pkg` and Linux `.deb`, and attaches them to release tags.
 
 ---
 
@@ -225,13 +313,14 @@ ISCC.exe /DVERSION=1.1.2 packaging\windows\voxdaub.iss   # -> dist\VoxDaub-1.1.1
 | Canvas, ruler, minimap, brush wheel | `Source/Canvas.cpp` |
 | Palette, fonts, glyphs, icons | `Source/Theme.cpp` |
 | Layout, cards, inspector, buttons | `Source/PluginEditor.cpp` |
-| Windows installer / CI | `packaging/windows/voxdaub.iss`, `.github/workflows/build.yml` |
+| Installers / CI | `packaging/windows/voxdaub.iss`, `packaging/build_pkg.sh`, `packaging/linux/build_deb.sh`, `.github/workflows/build.yml` |
 
 ## Known limitations
 
 - Abyss and Halo use a granular pitch shifter: they have character, but they are not a Melodyne-style corrector.
 - Keyboard shortcuts only reach the plug-in when its window has focus in some DAWs.
-- No AAX build yet (upstream Bleu Vox doesn't ship one either).
+- No AAX build yet (upstream Bleu Vox doesn't ship one either), and no 32-bit builds.
+- The Linux `.deb` is x86_64 and built on Ubuntu 22.04+ (other distributions: build from source).
 
 ## Credits and licence
 

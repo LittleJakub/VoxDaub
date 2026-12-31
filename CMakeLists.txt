@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.22)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "Universal binary")
 
-project(VoxDaub VERSION 1.1.2 LANGUAGES C CXX)
+project(VoxDaub VERSION 1.1.3 LANGUAGES C CXX)
 
 set(VOXDAUB_ICONS "${CMAKE_CURRENT_SOURCE_DIR}/assets/icons")
 
@@ -69,7 +69,7 @@ if(VOXDAUB_BUILD_TESTS)
         JUCE_WEB_BROWSER=0
         JUCE_USE_CURL=0
         JucePlugin_Name="VoxDaub"
-        JucePlugin_VersionString="1.1.2"
+        JucePlugin_VersionString="1.1.3"
         JucePlugin_IsSynth=0
         JucePlugin_WantsMidiInput=0
         JucePlugin_ProducesMidiOutput=0

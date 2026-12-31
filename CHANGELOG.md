@@ -7,6 +7,22 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-31
+
+### Added
+
+- **Linux `.deb` installer** (`packaging/linux/build_deb.sh`): installs the VST3 to `/usr/lib/vst3/VoxDaub.vst3`,
+  the standalone app (`voxdaub`), desktop entry and icon; dependencies declared; built in CI on Ubuntu.
+- **macOS `.pkg`** built by CI (`packaging/build_pkg.sh`): universal VST3 + AU + standalone.
+- CI: Linux job builds the `.deb` and attaches it (plus the macOS `.pkg` and Windows `.exe`) to tag releases.
+- README: full installation instructions for **Windows, macOS and Linux**, and build-from-source steps
+  for all three systems.
+
+### Fixed
+
+- Footer bar now sits 12 px below the inspector card (was touching it); inspector card height 170 → 160.
+- Installer filename in the README build example (was 1.1.1).
+
 ## [1.1.2] - 2026-12-31
 
 ### Added
@@ -89,7 +105,8 @@ Baseline: [Bleu Vox 1.0.0](https://github.com/LlomenYT/bleu-vox) by [skinboy.pro
 waveform, per-stroke parameters, aligned 32-bit-float stem export, undo/redo, session state, UI tour.
 VoxDaub 1.1.0 is a direct fork of this release.
 
-[Unreleased]: https://github.com/LittleJakub/VoxDaub/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/LittleJakub/VoxDaub/compare/v1.1.3...HEAD
+[1.1.3]: https://github.com/LittleJakub/VoxDaub/releases/tag/v1.1.3
 [1.1.2]: https://github.com/LittleJakub/VoxDaub/releases/tag/v1.1.2
 [1.1.1]: https://github.com/LittleJakub/VoxDaub/releases/tag/v1.1.1
 [1.1.0]: https://github.com/LittleJakub/VoxDaub/releases/tag/v1.1.0

@@ -107,7 +107,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             libasound2-dev libfreetype6-dev libfontconfig1-dev libgl1-mesa-dev \
             libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev \
-            libxrandr-dev libxrender-dev ninja-build
+            libxrandr-dev libxrender-dev ninja-build dpkg-dev
 
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
@@ -118,10 +118,20 @@ jobs:
       - name: Run tests
         run: ./build/VoxDaubTests_artefacts/Release/VoxDaubTests snaps
 
+      - name: Build .deb package
+        run: ./packaging/linux/build_deb.sh build
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: VoxDaub-linux
           path: |
+            dist/*.deb
             build/VoxDaub_artefacts/Release/VST3/VoxDaub.vst3
             build/VoxDaub_artefacts/Release/Standalone/VoxDaub
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.deb

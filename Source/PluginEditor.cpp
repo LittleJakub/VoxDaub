@@ -1012,7 +1012,7 @@ void Main::resized()
     t.removeFromRight (8);
     folder.setBounds (t.removeFromRight (40));
 
-    inspector.setBounds (m, 556, designW - 2 * m, 170);
+    inspector.setBounds (m, 556, designW - 2 * m, 160);
     tour.setBounds (getLocalBounds());
     pie.setBounds (getLocalBounds());
 }
@@ -1048,11 +1048,11 @@ void Main::paint (juce::Graphics& g)
     g.drawFittedText (hint.isNotEmpty() ? hint : juce::String ("Right-click or hold on the take to choose an effect"),
                       hintArea.toNearestInt(), juce::Justification::centredRight, 2);
 
-    // Footer band.
+    // Footer band — 12 px clear of the inspector card, matching the other gaps.
     g.setColour (colours::panel);
-    g.fillRect (0.0f, 724.0f, (float) designW, 36.0f);
+    g.fillRect (0.0f, 728.0f, (float) designW, 32.0f);
     g.setColour (colours::border);
-    g.fillRect (0.0f, 724.0f, (float) designW, 1.0f);
+    g.fillRect (0.0f, 728.0f, (float) designW, 1.0f);
 
     // Footer.
     auto footer = juce::Rectangle<float> (22.0f, 732.0f, (float) designW - 44.0f, 22.0f);
