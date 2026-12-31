@@ -2,10 +2,10 @@
 ; Build the plug-in first, then stage:
 ;   build\VoxDaub_artefacts\Release\VST3\VoxDaub.vst3          -> packaging\windows\stage\VoxDaub.vst3
 ;   build\VoxDaub_artefacts\Release\Standalone\VoxDaub.exe     -> packaging\windows\stage\Standalone\VoxDaub.exe
-; Then: iscc /DVERSION=1.1.1 packaging\windows\voxdaub.iss
+; Then: iscc /DVERSION=1.1.2 packaging\windows\voxdaub.iss
 
 #ifndef VERSION
-  #define VERSION "1.1.1"
+  #define VERSION "1.1.2"
 #endif
 
 [Setup]

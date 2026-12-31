@@ -10,17 +10,17 @@ namespace theme
     {
         const juce::Colour voidBg       { 0xff1b1b1b };
         const juce::Colour panel        { 0xff252525 };
-        const juce::Colour panelHi      { 0xff2f2f2f };
-        const juce::Colour border       { 0xff3d3d3d };
+        const juce::Colour panelHi      { 0xff333333 };
+        const juce::Colour border       { 0xff474747 };
         const juce::Colour cadmium      { 0xff3d8bff };   // the take on the canvas (cool blue)
         const juce::Colour cadmiumBright{ 0xff5ea0ff };
-        const juce::Colour gold         { 0xff9a9a9a };   // secondary chrome (hairlines, labels)
+        const juce::Colour gold         { 0xffb8b8b8 };   // secondary chrome (hairlines, labels)
         const juce::Colour accent       { 0xffff9d2e };   // FL-style action accent (orange)
         const juce::Colour rose         { 0xffb8b8b8 };
-        const juce::Colour canvas       { 0xff1f1f1f };   // dark canvas well
+        const juce::Colour canvas       { 0xff191919 };   // dark canvas well
         const juce::Colour graphite     { 0xffb2b2b2 };   // ink on the canvas
         const juce::Colour text         { 0xfff0f0f0 };
-        const juce::Colour textDim      { 0xff9a9a9a };
+        const juce::Colour textDim      { 0xffbcbcbc };
         const juce::Colour record       { 0xffff5252 };
     }
 

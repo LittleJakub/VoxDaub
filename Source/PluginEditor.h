@@ -39,7 +39,7 @@ private:
 };
 
 // Knob for one stroke parameter (not host-automatable: each stroke owns its values).
-class ParamKnob : public juce::Component
+class ParamKnob : public juce::Component, public juce::SettableTooltipClient
 {
 public:
     explicit ParamKnob (const voxdaub::ParamDef&);
@@ -85,7 +85,7 @@ private:
 };
 
 // Drag (or click) to export WAVs.
-class DragOut : public juce::Component
+class DragOut : public juce::Component, public juce::SettableTooltipClient
 {
 public:
     DragOut (const juce::String& label, bool big);

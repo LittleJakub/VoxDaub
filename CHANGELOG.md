@@ -7,6 +7,25 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-31
+
+### Added
+
+- Readability pass: raised secondary text contrast (labels, ruler, knob ticks, footer) for dim and
+  low-contrast monitors; stronger hover/focus borders on all buttons; armed captures now turn orange
+  and recording turns red with a blink; every transport, inspector and export control has a tooltip.
+
+### Changed
+
+- CI now builds and tests on **Windows, macOS and Linux** (GitHub Actions, three jobs) — Windows
+  installer and macOS `.pkg` are attached to tag releases.
+- Screenshots moved to a versioned folder `docs/screenshots/v1.1.2/`.
+
+### Fixed
+
+- GitHub Actions Windows build: the CMake policy flag is now quoted and the generator no longer
+  hard-codes Visual Studio 2022 (works with the runner's default VS).
+
 ## [1.1.1] - 2026-12-31
 
 ### Added
@@ -70,7 +89,8 @@ Baseline: [Bleu Vox 1.0.0](https://github.com/LlomenYT/bleu-vox) by [skinboy.pro
 waveform, per-stroke parameters, aligned 32-bit-float stem export, undo/redo, session state, UI tour.
 VoxDaub 1.1.0 is a direct fork of this release.
 
-[Unreleased]: https://github.com/LittleJakub/VoxDaub/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/LittleJakub/VoxDaub/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/LittleJakub/VoxDaub/releases/tag/v1.1.2
 [1.1.1]: https://github.com/LittleJakub/VoxDaub/releases/tag/v1.1.1
 [1.1.0]: https://github.com/LittleJakub/VoxDaub/releases/tag/v1.1.0
 [1.0.0]: https://github.com/LlomenYT/bleu-vox/releases/tag/v1.0.0

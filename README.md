@@ -9,7 +9,7 @@ VoxDaub is an open-source vocal effects plug-in for **Windows (VST3)** and a for
 Capture a vocal take, brush a colour over a word, hear it change, then drag the effect
 straight back into your session — every effect comes out as its own file, already lined up.
 
-![VoxDaub](docs/screenshots/main.png)
+![VoxDaub](docs/screenshots/v1.1.2/main.png)
 
 ![license AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)
 ![platform Windows VST3](https://img.shields.io/badge/platform-Windows%20VST3-2ea44f)
@@ -81,7 +81,7 @@ Put VoxDaub on the insert where your vocal plays through (FL Studio: mixer effec
 Press **Capture**, then start playback in your DAW. Stopping the transport ends the take.
 Up to **3 minutes** can be captured; your live signal always passes through untouched.
 
-![Empty state](docs/screenshots/empty.png)
+![Empty state](docs/screenshots/v1.1.2/empty.png)
 
 ### 2. Pick a brush and paint the word
 
@@ -92,7 +92,7 @@ Pick a colour, then:
 - **click a word** to paint that whole word automatically — no need to cut it first,
 - paint as many colours as you like on the same word; they layer.
 
-![Brush wheel](docs/screenshots/wheel.png)
+![Brush wheel](docs/screenshots/v1.1.2/wheel.png)
 
 Shortcuts: `1`–`9` and `0` pick the first ten brushes, `[` and `]` step through all eleven.
 
@@ -106,7 +106,7 @@ defaults, and **Make default** copies a stroke's values back to the brush.
 - **Delete** removes it, **Ctrl/Cmd+Z** undoes, **Ctrl/Cmd+D** duplicates
 - double-click a stroke to hear it in context
 
-![Chop stroke selected](docs/screenshots/chop.png)
+![Chop stroke selected](docs/screenshots/v1.1.2/chop.png)
 
 ### 4. Hear it with the beat
 
@@ -126,7 +126,7 @@ same position. The footer tells you where: *Drop stems at Bar 32*.
 - Radio, Tape Stop, Chop and Reverse in *On* mode **replace** the word. For those a **VoxDaub Edit** stem
   is also exported: your take with those words cut out, ready to use in place of the original track.
 
-![Brush defaults](docs/screenshots/brushes.png)
+![Brush defaults](docs/screenshots/v1.1.2/brushes.png)
 
 ### Resizing the window
 
@@ -162,7 +162,7 @@ The take (24-bit FLAC), the strokes, per-brush values and the active brush are s
 If the sample rate changes, the take and strokes are resampled. First open shows a 5-step tour; the `?`
 button replays it.
 
-![Tour](docs/screenshots/tour.png)
+![Tour](docs/screenshots/v1.1.2/tour.png)
 
 ---
 
@@ -207,7 +207,7 @@ build\VoxDaubTests_artefacts\Release\VoxDaubTests.exe snapshots
 **Installer** (Inno Setup 6) — after copying the artefacts into `packaging\windows\stage\`:
 
 ```powershell
-ISCC.exe /DVERSION=1.1.1 packaging\windows\voxdaub.iss   # -> dist\VoxDaub-1.1.1-win64-setup.exe
+ISCC.exe /DVERSION=1.1.2 packaging\windows\voxdaub.iss   # -> dist\VoxDaub-1.1.1-win64-setup.exe
 ```
 
 **macOS**: `cmake -B build -G Xcode -DCMAKE_POLICY_VERSION_MINIMUM=3.5`, build

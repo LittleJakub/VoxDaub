@@ -43,16 +43,16 @@ void Pill::paintButton (juce::Graphics& g, bool highlighted, bool down)
     const bool on = lit && ! (blink && (juce::Time::getMillisecondCounter() / 420) % 2 == 0);
 
     auto fill = filled || on ? accent.withAlpha (on ? 0.9f : 0.22f) : colours::panelHi;
-    if (highlighted && isEnabled()) fill = fill.brighter (0.12f);
+    if (highlighted && isEnabled()) fill = fill.brighter (0.22f);
     if (down) fill = fill.darker (0.2f);
 
     juce::Path shape;
     shape.addRoundedRectangle (r, radius);
     fillWithGrain (g, shape, fill.withMultipliedAlpha (alpha), 0.8f);
-    g.setColour ((on ? accent : highlighted ? colours::border.brighter (0.8f) : colours::border.brighter (0.3f)).withMultipliedAlpha (alpha));
+    g.setColour ((on ? accent : highlighted ? colours::textDim : colours::border.brighter (0.5f)).withMultipliedAlpha (alpha));
     g.strokePath (shape, juce::PathStrokeType (1.0f));
 
-    const auto ink = (on ? inkOn (accent) : filled ? colours::text : colours::text.withAlpha (highlighted ? 1.0f : 0.85f)).withMultipliedAlpha (alpha);
+    const auto ink = (on ? inkOn (accent) : filled ? colours::text : colours::text.withAlpha (highlighted ? 1.0f : 0.92f)).withMultipliedAlpha (alpha);
     const float iconSize = juce::jmin (14.0f, r.getHeight() * 0.42f);
     const auto font = body (13.0f, true);
     const float textW = label.isEmpty() ? 0.0f : juce::GlyphArrangement::getStringWidth (font, label);
@@ -181,7 +181,7 @@ void ParamKnob::paint (juce::Graphics& g)
     const float from = bipolar ? start + def.toNorm (0.0f) * (end - start) : start;
 
     // Ticks.
-    g.setColour (colours::textDim.withAlpha (0.35f));
+    g.setColour (colours::textDim.withAlpha (0.6f));
     for (int i = 0; i <= 10; ++i)
     {
         const float a = start + (float) i / 10.0f * (end - start);
@@ -271,7 +271,7 @@ void ParamChoice::paint (juce::Graphics& g)
     for (int i = 0; i < n; ++i)
     {
         const float x = pill.getCentreX() - dotsW * 0.5f + dotsW * ((float) i + 0.5f) / (float) n;
-        g.setColour (i == juce::roundToInt (value) ? colour : colours::border.brighter (0.4f));
+        g.setColour (i == juce::roundToInt (value) ? colour : colours::border.brighter (0.9f));
         g.fillEllipse (juce::Rectangle<float> (3.0f, 3.0f).withCentre ({ x, pill.getBottom() + 7.0f }));
     }
 }
@@ -399,6 +399,13 @@ Inspector::Inspector (VoxDaubProcessor& p) : vox (p)
     for (auto* b : { &hearIt, &duplicate, &remove, &makeDefault, &reset })
         addAndMakeVisible (b);
     addAndMakeVisible (dragStroke);
+
+    hearIt.setTooltip ("Preview only this stroke in context");
+    dragStroke.setTooltip ("Export only this stroke as a WAV");
+    duplicate.setTooltip ("Duplicate this stroke (Ctrl+D)");
+    remove.setTooltip ("Delete this stroke (Del)");
+    makeDefault.setTooltip ("Make new strokes of this brush start from these settings");
+    reset.setTooltip ("Reset these settings to the brush defaults");
 
     hearIt.onClick = [this]
     {
@@ -874,6 +881,14 @@ Main::Main (VoxDaubProcessor& p) : vox (p)
     zoomIn.setTooltip ("Zoom in");
     zoomFit.setTooltip ("Fit the take");
     folder.setTooltip ("Open the export folder");
+    capture.setTooltip ("Capture a take from your DAW transport (up to 3 minutes)");
+    play.setTooltip ("Preview the painted take — follows the DAW transport while it plays");
+    clearAll.setTooltip ("Remove every stroke from the canvas");
+    undo.setTooltip ("Undo (Ctrl+Z)");
+    redo.setTooltip ("Redo (Shift+Ctrl+Z)");
+    brush.setTooltip ("Current brush — click to open the brush wheel");
+    dragStems.setTooltip ("Drag into your DAW, or click to save: one WAV per effect, aligned to the bar line");
+    outKnob->setTooltip ("Output level of the exported stems");
 
     undo.onClick = [this] { vox.undo(); };
     redo.onClick = [this] { vox.redo(); };
@@ -1131,6 +1146,9 @@ void Main::tick()
     vox.renderIfNeeded();
 
     const auto state = vox.getCaptureState();
+    capture.accent = state == VoxDaubProcessor::CaptureState::recording ? colours::record
+                   : state == VoxDaubProcessor::CaptureState::armed     ? colours::accent
+                                                                        : colours::record;
     capture.lit = state != VoxDaubProcessor::CaptureState::idle;
     capture.blink = state == VoxDaubProcessor::CaptureState::armed;
     capture.label = state == VoxDaubProcessor::CaptureState::recording ? "Stop" : state == VoxDaubProcessor::CaptureState::armed ? "Armed" : "Capture";
