@@ -12,7 +12,7 @@ namespace
         return fill.getPerceivedBrightness() > 0.62f ? colours::voidBg : colours::text;
     }
 
-    void panelBackground (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour edge, float radius = 8.0f)
+    void panelBackground (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour edge, float radius = 6.0f)
     {
         g.setColour (colours::panel.withAlpha (0.92f));
         g.fillRoundedRectangle (r, radius);
@@ -38,7 +38,7 @@ Pill::Pill (const juce::String& l, Icon i) : juce::Button (l), label (l), icon (
 void Pill::paintButton (juce::Graphics& g, bool highlighted, bool down)
 {
     auto r = getLocalBounds().toFloat().reduced (0.5f);
-    const float radius = 6.0f;
+    const float radius = 4.0f;
     const float alpha = isEnabled() ? 1.0f : 0.35f;
     const bool on = lit && ! (blink && (juce::Time::getMillisecondCounter() / 420) % 2 == 0);
 
@@ -89,9 +89,9 @@ void BrushPill::paint (juce::Graphics& g)
     const auto r = getLocalBounds().toFloat().reduced (0.5f);
 
     g.setColour (colours::panelHi);
-    g.fillRoundedRectangle (r, 8.0f);
+    g.fillRoundedRectangle (r, 6.0f);
     g.setColour (def.colour.withAlpha (isMouseOver() ? 0.9f : 0.45f));
-    g.drawRoundedRectangle (r, 8.0f, 1.0f);
+    g.drawRoundedRectangle (r, 6.0f, 1.0f);
 
     auto inner = r.reduced (6.0f, 4.0f);
     auto blobArea = inner.removeFromLeft (inner.getHeight());
@@ -245,9 +245,9 @@ void ParamChoice::paint (juce::Graphics& g)
 
     const auto pill = pillBounds();
     g.setColour (colours::panelHi);
-    g.fillRoundedRectangle (pill, 9.0f);
+    g.fillRoundedRectangle (pill, 5.0f);
     g.setColour (colour.withAlpha (isMouseOver() ? 1.0f : 0.7f));
-    g.drawRoundedRectangle (pill.reduced (0.5f), 9.0f, 1.2f);
+    g.drawRoundedRectangle (pill.reduced (0.5f), 5.0f, 1.2f);
 
     g.setColour (colours::text);
     g.setFont (mono (13.0f, true));
@@ -313,7 +313,7 @@ DragOut::DragOut (const juce::String& l, bool isBig) : label (l), big (isBig)
 void DragOut::paint (juce::Graphics& g)
 {
     auto r = getLocalBounds().toFloat().reduced (0.5f);
-    const float radius = 6.0f;
+    const float radius = 4.0f;
     const bool on = isEnabled();
     const bool over = isMouseOver() && on;
 
@@ -322,7 +322,7 @@ void DragOut::paint (juce::Graphics& g)
 
     if (on)
     {
-        g.setColour (colours::green.brighter (over ? 0.18f : 0.0f));
+        g.setColour (colours::accent.brighter (over ? 0.18f : 0.0f));
         g.fillPath (shape);
     }
     else
@@ -535,23 +535,28 @@ void Inspector::resized()
 {
     auto b = getLocalBounds().reduced (18, 16);
     titleArea = b.removeFromLeft (200);
-    auto right = b.removeFromRight (270);
-    b.removeFromRight (12);
+    auto right = b.removeFromRight (300);
+    b.removeFromRight (14);
     knobArea = b;
 
-    auto row1 = right.removeFromTop (40);
-    hearIt.setBounds (row1.removeFromLeft (130));
-    row1.removeFromLeft (10);
-    dragStroke.setBounds (row1);
-    right.removeFromTop (10);
-    auto row2 = right.removeFromTop (34);
-    duplicate.setBounds (row2.removeFromLeft (44));
-    row2.removeFromLeft (8);
-    remove.setBounds (row2.removeFromLeft (44));
-    row2.removeFromLeft (8);
-    makeDefault.setBounds (row2.removeFromLeft (120));
-    right.removeFromTop (10);
-    reset.setBounds (right.removeFromTop (30).removeFromRight (128));
+    // Right-hand actions in a strict 2 x 3 grid: equal columns, equal rows, even gaps.
+    constexpr int colGap = 10, rowGap = 8;
+    const int colW = (right.getWidth() - colGap) / 2;
+    auto grid = right;
+    auto row1 = grid.removeFromTop (40);
+    hearIt.setBounds (row1.removeFromLeft (colW));
+    row1.removeFromLeft (colGap);
+    dragStroke.setBounds (row1.withWidth (colW));
+    grid.removeFromTop (rowGap);
+    auto row2 = grid.removeFromTop (34);
+    makeDefault.setBounds (row2.removeFromLeft (colW));
+    row2.removeFromLeft (colGap);
+    reset.setBounds (row2.withWidth (colW));
+    grid.removeFromTop (rowGap);
+    auto row3 = grid.removeFromTop (34);
+    duplicate.setBounds (row3.removeFromLeft (colW));
+    row3.removeFromLeft (colGap);
+    remove.setBounds (row3.withWidth (colW));
 
     if (controls.empty())
         return;
@@ -568,7 +573,7 @@ void Inspector::paint (juce::Graphics& g)
     const bool hasRegion = vox.findRegion (targetId) != nullptr;
     const auto r = getLocalBounds().toFloat();
 
-    panelBackground (g, r, def.colour.withAlpha (0.55f), 8.0f);
+    panelBackground (g, r, def.colour.withAlpha (0.55f), 6.0f);
 
     auto t = titleArea.toFloat();
     auto blobArea = t.removeFromTop (56.0f).removeFromLeft (56.0f);
@@ -586,9 +591,9 @@ void Inspector::paint (juce::Graphics& g)
     // Change pigment.
     auto change = titleArea.toFloat().withTrimmedTop (70.0f).removeFromTop (30.0f).removeFromLeft (150.0f);
     g.setColour (colours::panelHi);
-    g.fillRoundedRectangle (change, 6.0f);
+    g.fillRoundedRectangle (change, 4.0f);
     g.setColour (colours::border.brighter (0.5f));
-    g.drawRoundedRectangle (change.reduced (0.5f), 6.0f, 1.0f);
+    g.drawRoundedRectangle (change.reduced (0.5f), 4.0f, 1.0f);
     g.setColour (colours::text);
     g.setFont (body (12.0f, true));
     g.drawText (hasRegion ? "Recolour" : "Brush", change.withTrimmedLeft (14.0f), juce::Justification::centredLeft);
@@ -642,9 +647,9 @@ void TempoBox::paint (juce::Graphics& g)
 {
     const auto r = getLocalBounds().toFloat().reduced (0.5f);
     g.setColour (colours::panelHi);
-    g.fillRoundedRectangle (r, 6.0f);
+    g.fillRoundedRectangle (r, 4.0f);
     g.setColour (colours::border.brighter (0.3f));
-    g.drawRoundedRectangle (r, 6.0f, 1.0f);
+    g.drawRoundedRectangle (r, 4.0f, 1.0f);
 
     const bool synced = vox.apvts.getRawParameterValue (ParamIDs::sync)->load() > 0.5f && vox.hostProvidesTempo();
     auto inner = r.reduced (14.0f, 0.0f);
@@ -782,8 +787,8 @@ void TourOverlay::paint (juce::Graphics& g)
     const auto mouse = getMouseXYRelative().toFloat();
     const auto next = nextBounds(), skip = skipBounds();
     const bool last = index == (int) steps.size() - 1;
-    g.setColour (colours::green.brighter (next.contains (mouse) ? 0.25f : 0.0f));
-    g.fillRoundedRectangle (next, 8.0f);
+    g.setColour (colours::accent.brighter (next.contains (mouse) ? 0.25f : 0.0f));
+    g.fillRoundedRectangle (next, 6.0f);
     g.setColour (colours::text);
     g.setFont (body (13.5f, true));
     g.drawText (last ? "Start painting" : "Next", next, juce::Justification::centred);
@@ -863,7 +868,7 @@ Main::Main (VoxDaubProcessor& p) : vox (p)
     pie.setVisible (true);
 
     capture.accent = colours::record;
-    play.accent = colours::green;
+    play.accent = colours::accent;
     play.filled = true;
     zoomOut.setTooltip ("Zoom out");
     zoomIn.setTooltip ("Zoom in");
@@ -1001,8 +1006,14 @@ void Main::paint (juce::Graphics& g)
 {
     g.drawImageAt (voidTexture, 0, 0);
 
+    // Header band.
+    g.setColour (colours::panel);
+    g.fillRect (0.0f, 0.0f, (float) designW, 68.0f);
+    g.setColour (colours::border);
+    g.fillRect (0.0f, 67.0f, (float) designW, 1.0f);
+
     // Logo: the VoxDaub mark (a V of voice with a daub of paint) and the wordmark.
-    drawLogo (g, { 24.0f, 20.0f, 40.0f, 40.0f });
+    drawLogo (g, { 24.0f, 15.0f, 40.0f, 40.0f });
     g.setColour (colours::text);
     g.setFont (display (32.0f));
     g.drawText ("VOX", juce::Rectangle<float> (74.0f, 12.0f, 120.0f, 36.0f), juce::Justification::centredLeft);
@@ -1012,14 +1023,8 @@ void Main::paint (juce::Graphics& g)
     g.drawText ("DAUB", juce::Rectangle<float> (78.0f + voxW, 12.0f, 140.0f, 36.0f), juce::Justification::centredLeft);
     g.setColour (colours::gold.withAlpha (0.85f));
     g.setFont (caps (8.5f));
-    g.drawText (theme::u8 ("VOCAL PIGMENT FX  \xc2\xb7  PAINT  \xc2\xb7  RENDER  \xc2\xb7  STEMS"), juce::Rectangle<float> (75.0f, 44.0f, 320.0f, 14.0f),
+    g.drawText (theme::u8 ("VOCAL PIGMENT FX  \xc2\xb7  PAINT  \xc2\xb7  RENDER  \xc2\xb7  STEMS"), juce::Rectangle<float> (75.0f, 45.0f, 320.0f, 14.0f),
                 juce::Justification::centredLeft);
-
-    // HUD rule under the header.
-    g.setColour (colours::gold.withAlpha (0.25f));
-    g.fillRect (20.0f, 66.0f, (float) designW - 40.0f, 1.0f);
-    for (int x = 20; x <= designW - 20; x += 40)
-        g.fillRect ((float) x, 64.0f, 1.0f, 5.0f);
 
     // Transport hint.
     auto hintArea = juce::Rectangle<float> (482.0f, 504.0f, 290.0f, 40.0f);
@@ -1027,6 +1032,12 @@ void Main::paint (juce::Graphics& g)
     g.setFont (body (12.0f));
     g.drawFittedText (hint.isNotEmpty() ? hint : juce::String ("Right-click or hold on the take to choose an effect"),
                       hintArea.toNearestInt(), juce::Justification::centredRight, 2);
+
+    // Footer band.
+    g.setColour (colours::panel);
+    g.fillRect (0.0f, 724.0f, (float) designW, 36.0f);
+    g.setColour (colours::border);
+    g.fillRect (0.0f, 724.0f, (float) designW, 1.0f);
 
     // Footer.
     auto footer = juce::Rectangle<float> (22.0f, 732.0f, (float) designW - 44.0f, 22.0f);
@@ -1156,7 +1167,13 @@ VoxDaubEditor::VoxDaubEditor (VoxDaubProcessor& p) : AudioProcessorEditor (p), v
     setResizeLimits (840, 532, 1920, 1216);
     if (auto* c = getConstrainer())
         c->setFixedAspectRatio ((double) ui::Main::designW / ui::Main::designH);
-    setSize (ui::Main::designW, ui::Main::designH);
+
+    // Vector UI: every widget is drawn in design coordinates and scaled by an affine transform,
+    // so any size in the limits stays crisp. Remember the last size across sessions.
+    const auto& s = ui::Main::settings();
+    const int w = juce::jlimit (840, 1920, s.getIntValue ("editorWidth", ui::Main::designW));
+    const int h = juce::jlimit (532, 1216, s.getIntValue ("editorHeight", ui::Main::designH));
+    setSize (w, h);
     setWantsKeyboardFocus (false);
     startTimerHz (30);
 }
@@ -1171,6 +1188,17 @@ void VoxDaubEditor::resized()
     const float scale = (float) getWidth() / (float) ui::Main::designW;
     main.setTransform (juce::AffineTransform::scale (scale));
     main.setBounds (0, 0, ui::Main::designW, ui::Main::designH);
+
+    if (isVisible() && getWidth() > 0)
+    {
+        auto& s = ui::Main::settings();
+        if (s.getIntValue ("editorWidth", 0) != getWidth() || s.getIntValue ("editorHeight", 0) != getHeight())
+        {
+            s.setValue ("editorWidth", getWidth());
+            s.setValue ("editorHeight", getHeight());
+            s.saveIfNeeded();
+        }
+    }
 }
 
 void VoxDaubEditor::timerCallback()

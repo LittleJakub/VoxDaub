@@ -2,10 +2,10 @@
 ; Build the plug-in first, then stage:
 ;   build\VoxDaub_artefacts\Release\VST3\VoxDaub.vst3          -> packaging\windows\stage\VoxDaub.vst3
 ;   build\VoxDaub_artefacts\Release\Standalone\VoxDaub.exe     -> packaging\windows\stage\Standalone\VoxDaub.exe
-; Then: iscc /DVERSION=1.1.0 packaging\windows\voxdaub.iss
+; Then: iscc /DVERSION=1.1.1 packaging\windows\voxdaub.iss
 
 #ifndef VERSION
-  #define VERSION "1.1.0"
+  #define VERSION "1.1.1"
 #endif
 
 [Setup]
@@ -29,6 +29,7 @@ Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
 LicenseFile=..\..\LICENSE
+SetupIconFile=..\..\assets\icons\voxdaub.ico
 UninstallDisplayName=VoxDaub {#VERSION}
 
 [Languages]

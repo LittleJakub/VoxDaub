@@ -28,7 +28,7 @@ build\VoxDaubTests_artefacts\Release\VoxDaubTests.exe snapshots
 
 The offline test harness must print `ALL TESTS PASSED` before a pull request is submitted. It also writes
 the UI snapshots used in the README — if your change alters the UI, attach or commit the regenerated
-images from `docs/`.
+images into `docs/screenshots/`.
 
 ## Code style
 

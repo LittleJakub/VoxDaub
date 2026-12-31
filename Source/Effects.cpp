@@ -184,7 +184,7 @@ const std::vector<EffectDef>& effects()
             unit ("tail", "Tail", 0.0f),
             level (0.0f) } },
 
-        { stutter, "Stutter", "repeats before the word", juce::Colour (0xffffc247), false,
+        { stutter, "Stutter", "repeats before the word", juce::Colour (0xffffdf4d), false,
           { choice ("repeats", "Repeats", counts (1, 16), 3),
             choice ("rate", "Rate", stutterRates, 5),
             { "gate", "Gate", 0.1f, 1.0f, 0.85f, 0.0f, Fmt::percent, {} },
@@ -224,7 +224,7 @@ const std::vector<EffectDef>& effects()
             { "pan", "Pan", -1.0f, 1.0f, 0.0f, 0.0f, Fmt::pan, {} },
             level (-3.0f) } },
 
-        { radio, "Radio", "lo-fi phone band", juce::Colour (0xffff8a3d), true,
+        { radio, "Radio", "lo-fi phone band", juce::Colour (0xffcf6dff), true,
           { unit ("tone", "Tone", 0.45f),
             unit ("drive", "Drive", 0.5f),
             unit ("crush", "Crush", 0.25f),

@@ -128,7 +128,7 @@ private:
     int targetId = -1, targetEffect = -1;
     bool gestureOpen = false;
     std::vector<std::unique_ptr<juce::Component>> controls;
-    Pill hearIt { "Hear it", theme::Icon::speaker }, duplicate { {}, theme::Icon::duplicate }, remove { {}, theme::Icon::trash };
+    Pill hearIt { "Hear it", theme::Icon::speaker }, duplicate { "Duplicate", theme::Icon::duplicate }, remove { "Delete", theme::Icon::trash };
     Pill makeDefault { "Make default", theme::Icon::plus }, reset { "Reset", theme::Icon::undo };
     DragOut dragStroke { "Drag stroke", false };
     juce::Rectangle<int> titleArea, knobArea;

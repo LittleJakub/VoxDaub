@@ -240,7 +240,7 @@ void drawLogo (juce::Graphics& g, juce::Rectangle<float> r)
     const float m = juce::jmin (w, h);
 
     g.setColour (colours::cadmium);
-    g.fillRoundedRectangle (r, m * 0.24f);
+    g.fillRoundedRectangle (r, m * 0.20f);
 
     // The V: a voice, drawn as one calligraphic stroke.
     juce::Path v;
@@ -252,7 +252,7 @@ void drawLogo (juce::Graphics& g, juce::Rectangle<float> r)
 
     // The daub: a drop of green paint sitting on its point.
     const float d = m * 0.20f;
-    g.setColour (colours::green);
+    g.setColour (colours::accent);
     g.fillRoundedRectangle (juce::Rectangle<float> (d, d).withCentre ({ x + w * 0.50f, y + h * 0.70f }), d * 0.32f);
 }
 
@@ -355,6 +355,16 @@ LookAndFeel::LookAndFeel()
     setColour (juce::TextEditor::textColourId, colours::text);
     setColour (juce::TooltipWindow::backgroundColourId, colours::panelHi);
     setColour (juce::TooltipWindow::textColourId, colours::text);
+}
+
+void LookAndFeel::drawCornerResizer (juce::Graphics& g, int w, int h, bool isMouseOver, bool isMouseDragging)
+{
+    g.setColour ((isMouseOver || isMouseDragging) ? colours::accent : colours::gold.withAlpha (0.55f));
+    for (int i = 0; i < 3; ++i)
+    {
+        const float d = 4.0f * (float) (i + 1) + 3.0f;
+        g.drawLine ((float) w - d, (float) h - 2.5f, (float) w - 2.5f, (float) h - d, 1.6f);
+    }
 }
 
 void LookAndFeel::drawPopupMenuBackground (juce::Graphics& g, int w, int h)

@@ -2,25 +2,25 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
-// Visual language: a dark, blocky dashboard. Slate panels on ink, hairline borders, bright
-// green for actions, a cool blue for the take on the canvas, and clearly separated brush pigments.
+// Visual language: FL Studio's default dark grey with its signature orange for actions,
+// a cool blue take on the canvas and clearly separated brush pigments.
 namespace theme
 {
     namespace colours
     {
-        const juce::Colour voidBg       { 0xff0f151c };
-        const juce::Colour panel        { 0xff18222d };
-        const juce::Colour panelHi      { 0xff202c3a };
-        const juce::Colour border       { 0xff2d3a49 };
+        const juce::Colour voidBg       { 0xff1b1b1b };
+        const juce::Colour panel        { 0xff252525 };
+        const juce::Colour panelHi      { 0xff2f2f2f };
+        const juce::Colour border       { 0xff3d3d3d };
         const juce::Colour cadmium      { 0xff3d8bff };   // the take on the canvas (cool blue)
         const juce::Colour cadmiumBright{ 0xff5ea0ff };
-        const juce::Colour gold         { 0xff93a1b3 };   // secondary chrome (hairlines, labels)
-        const juce::Colour green        { 0xff45c459 };   // action accent
-        const juce::Colour rose         { 0xffe8b84a };
-        const juce::Colour canvas       { 0xff16202a };   // dark slate canvas well
-        const juce::Colour graphite     { 0xff9aa8b8 };   // ink on the canvas
-        const juce::Colour text         { 0xfff2f5f8 };
-        const juce::Colour textDim      { 0xff8d9bae };
+        const juce::Colour gold         { 0xff9a9a9a };   // secondary chrome (hairlines, labels)
+        const juce::Colour accent       { 0xffff9d2e };   // FL-style action accent (orange)
+        const juce::Colour rose         { 0xffb8b8b8 };
+        const juce::Colour canvas       { 0xff1f1f1f };   // dark canvas well
+        const juce::Colour graphite     { 0xffb2b2b2 };   // ink on the canvas
+        const juce::Colour text         { 0xfff0f0f0 };
+        const juce::Colour textDim      { 0xff9a9a9a };
         const juce::Colour record       { 0xffff5252 };
     }
 
@@ -59,5 +59,7 @@ namespace theme
                                 const juce::String& shortcutKeyText, const juce::Drawable* icon, const juce::Colour* textColour) override;
         juce::Font getPopupMenuFont() override { return body (14.0f); }
         int getPopupMenuBorderSize() override  { return 6; }
+        // Crisp three-tick resize grip, green on hover, so the resizable window is discoverable.
+        void drawCornerResizer (juce::Graphics&, int w, int h, bool isMouseOver, bool isMouseDragging) override;
     };
 }

@@ -1232,7 +1232,7 @@ void PaintCanvas::paint (juce::Graphics& g)
             juce::Path head;
             const float y = (float) rulerArea.getBottom();
             head.addTriangle (px - 5.0f, y - 8.0f, px + 5.0f, y - 8.0f, px, y);
-            g.setColour (colours::green);
+            g.setColour (colours::accent);
             g.fillPath (head);
         }
     }

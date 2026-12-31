@@ -1,6 +1,6 @@
 # VoxDaub
 
-<img align="right" width="110" src="docs/voxdaub-logo.svg" alt="VoxDaub logo">
+<img align="right" width="110" src="docs/screenshots/logo.svg" alt="VoxDaub logo">
 
 **Paint vocal effects onto any word — then drag them into your DAW as stems.**
 
@@ -9,7 +9,7 @@ VoxDaub is an open-source vocal effects plug-in for **Windows (VST3)** and a for
 Capture a vocal take, brush a colour over a word, hear it change, then drag the effect
 straight back into your session — every effect comes out as its own file, already lined up.
 
-![VoxDaub](docs/voxdaub-paint.png)
+![VoxDaub](docs/screenshots/main.png)
 
 ![license AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)
 ![platform Windows VST3](https://img.shields.io/badge/platform-Windows%20VST3-2ea44f)
@@ -43,9 +43,13 @@ pass-through, the per-stroke parameters and the aligned stem export — and rebu
 - **Three extra brushes** to complete the set: **Chop**, **Dirt** and **Doubler** — eleven in total.
 - **Hear it with the beat.** The preview follows the host transport, so you can audition the
   painted take in time with the song in FL Studio.
-- **A blocky, dashboard-inspired vector look** — slate panels and hairline borders, green action
-  accents, a dark canvas with eleven clearly separated brush pigments, Segoe UI type at readable
-  sizes, and the VoxDaub mark (blue chip, white V, green daub).
+- **Resizable vector window** — drag the corner from 840×532 up to 1920×1216; every element is drawn
+  from the same vector design so it stays crisp at any size, and the last size is remembered.
+- **One icon everywhere** — the VoxDaub mark (blue chip, white V, orange daub) is in the plug-in header,
+  the executable/plug-in icon, the installer and `assets/icons/`.
+- **An FL Studio-native vector look** — neutral dark-grey panels and hairline borders, FL-style orange action
+  accents, a dark canvas with eleven clearly separated brush pigments, Segoe UI type at readable sizes, and
+  the VoxDaub mark (blue chip, white V, orange daub).
 - **Open and reproducible**: GitHub Actions builds the VST3, runs the offline test harness and
   packages the installer on every release.
 
@@ -77,7 +81,7 @@ Put VoxDaub on the insert where your vocal plays through (FL Studio: mixer effec
 Press **Capture**, then start playback in your DAW. Stopping the transport ends the take.
 Up to **3 minutes** can be captured; your live signal always passes through untouched.
 
-![Empty state](docs/voxdaub-empty.png)
+![Empty state](docs/screenshots/empty.png)
 
 ### 2. Pick a brush and paint the word
 
@@ -88,7 +92,7 @@ Pick a colour, then:
 - **click a word** to paint that whole word automatically — no need to cut it first,
 - paint as many colours as you like on the same word; they layer.
 
-![Brush wheel](docs/voxdaub-wheel.png)
+![Brush wheel](docs/screenshots/wheel.png)
 
 Shortcuts: `1`–`9` and `0` pick the first ten brushes, `[` and `]` step through all eleven.
 
@@ -102,7 +106,7 @@ defaults, and **Make default** copies a stroke's values back to the brush.
 - **Delete** removes it, **Ctrl/Cmd+Z** undoes, **Ctrl/Cmd+D** duplicates
 - double-click a stroke to hear it in context
 
-![Chop stroke selected](docs/voxdaub-chop.png)
+![Chop stroke selected](docs/screenshots/chop.png)
 
 ### 4. Hear it with the beat
 
@@ -122,7 +126,14 @@ same position. The footer tells you where: *Drop stems at Bar 32*.
 - Radio, Tape Stop, Chop and Reverse in *On* mode **replace** the word. For those a **VoxDaub Edit** stem
   is also exported: your take with those words cut out, ready to use in place of the original track.
 
-![Brush defaults](docs/voxdaub-brushes.png)
+![Brush defaults](docs/screenshots/brushes.png)
+
+### Resizing the window
+
+VoxDaub's window is resizable like FL Studio's own vector plug-ins: drag the **bottom-right corner**
+(the three-tick grip) anywhere between 840×532 and 1920×1216. The whole interface is drawn in vector
+design coordinates and scaled, so it stays sharp at every size, and the last window size is remembered
+the next time you open it.
 
 ---
 
@@ -151,7 +162,7 @@ The take (24-bit FLAC), the strokes, per-brush values and the active brush are s
 If the sample rate changes, the take and strokes are resampled. First open shows a 5-step tour; the `?`
 button replays it.
 
-![Tour](docs/voxdaub-tour.png)
+![Tour](docs/screenshots/tour.png)
 
 ---
 
@@ -196,7 +207,7 @@ build\VoxDaubTests_artefacts\Release\VoxDaubTests.exe snapshots
 **Installer** (Inno Setup 6) — after copying the artefacts into `packaging\windows\stage\`:
 
 ```powershell
-ISCC.exe /DVERSION=1.1.0 packaging\windows\voxdaub.iss   # -> dist\VoxDaub-1.1.0-win64-setup.exe
+ISCC.exe /DVERSION=1.1.1 packaging\windows\voxdaub.iss   # -> dist\VoxDaub-1.1.1-win64-setup.exe
 ```
 
 **macOS**: `cmake -B build -G Xcode -DCMAKE_POLICY_VERSION_MINIMUM=3.5`, build
