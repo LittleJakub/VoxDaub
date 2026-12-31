@@ -1,0 +1,13 @@
+# Normalise line endings: text as LF, binaries untouched.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.wav binary
+*.pkg binary
+
+# Documentation screenshots: keep them verbatim, no diff noise.
+docs/*.png -diff -merge

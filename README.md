@@ -14,6 +14,21 @@ straight back into your session — every effect comes out as its own file, alre
 ![license AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)
 ![platform Windows VST3](https://img.shields.io/badge/platform-Windows%20VST3-2ea44f)
 ![fork of Bleu Vox](https://img.shields.io/badge/fork%20of-Bleu%20Vox-e0457b)
+[![latest release](https://img.shields.io/github/v/release/LittleJakub/VoxDaub?sort=semver&include_prereleases)](../../releases/latest)
+
+## Contents
+
+- [What's different in this fork](#whats-different-in-this-fork)
+- [Install on Windows](#install-on-windows)
+- [How to use](#how-to-use)
+- [The brushes (11)](#the-brushes-11)
+- [Shortcuts](#shortcuts)
+- [Build from source](#build-from-source)
+- [Where to change things](#where-to-change-things)
+- [Known limitations](#known-limitations)
+- [Contributing](#contributing)
+- [Changelog](#changelog)
+- [Credits and licence](#credits-and-licence)
 
 ---
 
@@ -211,6 +226,20 @@ ISCC.exe /DVERSION=1.1.0 packaging\windows\voxdaub.iss   # -> dist\VoxDaub-1.1.0
 
 VoxDaub is a fork of [Bleu Vox](https://github.com/LlomenYT/bleu-vox) by
 [skinboy.pro](https://skinboy.pro), which grew out of their [SauceVox FX](https://github.com/LlomenYT/saucevox-fx)
-engine. Original work © skinboy.pro. VoxDaub changes © its contributors.
+engine. Original work © skinboy.pro. VoxDaub changes © its contributors. Full list in [CREDITS.md](CREDITS.md).
 
 Licensed under the **GNU Affero General Public License v3.0** — see [`LICENSE`](LICENSE).
+
+## Contributing
+
+Ideas, bug reports and pull requests are welcome:
+
+- read [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, code style and commit conventions,
+- follow the [Contributor Covenant](CODE_OF_CONDUCT.md) code of conduct,
+- report security issues privately as described in [SECURITY.md](SECURITY.md),
+- add entries to [CHANGELOG.md](CHANGELOG.md) under `[Unreleased]`.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) — the format follows [Keep a Changelog](https://keepachangelog.com)
+and the project uses [Semantic Versioning](https://semver.org).

@@ -1,0 +1,57 @@
+name: Bug report
+description: Report something that is not working as expected
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please do **not** include serials, activation data or crash dumps with personal information.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected to happen instead.
+      placeholder: When I drag "Drag out stems" into FL Studio ...
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The exact steps that trigger the problem.
+      placeholder: |
+        1. Insert VoxDaub on a vocal insert
+        2. Press Capture, play, stop
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: VoxDaub version
+      placeholder: "1.1.0"
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: DAW and version
+      placeholder: "FL Studio 2026.2, Ableton Live 12 ..."
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: "Windows 11 24H2"
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, logs or additional context
+      description: Drag images here — the UI shows the take, strokes and inspector state.
+      render: text
+    validations:
+      required: false

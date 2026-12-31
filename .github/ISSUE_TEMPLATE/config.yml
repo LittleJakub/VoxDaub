@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Usage help and documentation
+    url: https://github.com/LittleJakub/VoxDaub#how-to-use
+    about: Install steps, how to use, the brush table and shortcuts.
+  - name: Security issue
+    url: https://github.com/LittleJakub/VoxDaub/security/advisories/new
+    about: Report vulnerabilities privately, not as a public issue.
