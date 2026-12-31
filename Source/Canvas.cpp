@@ -165,7 +165,7 @@ void PieMenu::paint (juce::Graphics& g)
                            mid - w * 0.5f + gap, mid + w * 0.5f - gap, innerRadius / outerRadius);
 
         fillWithGrain (g, seg, def.colour.withAlpha (hot ? 1.0f : 0.80f), 1.2f);
-        g.setColour (hot ? colours::canvas : colours::voidBg.withAlpha (0.6f));
+        g.setColour (hot ? colours::text : colours::voidBg.withAlpha (0.6f));
         g.strokePath (seg, juce::PathStrokeType (hot ? 1.6f : 1.0f));
 
         if (i == current)
@@ -182,7 +182,7 @@ void PieMenu::paint (juce::Graphics& g)
         drawGlyph (g, i, juce::Rectangle<float> (22.0f, 18.0f).withCentre (at.translated (0.0f, -9.0f)), ink, 1.7f);
         g.setColour (ink);
         g.setFont (caps (10.0f));
-        g.drawText (juce::String (def.name).toUpperCase(), juce::Rectangle<float> (84.0f, 14.0f).withCentre (at.translated (0.0f, 12.0f)),
+        g.drawText (juce::String (def.name).toUpperCase(), juce::Rectangle<float> (110.0f, 14.0f).withCentre (at.translated (0.0f, 12.0f)),
                     juce::Justification::centred);
     }
 
@@ -914,9 +914,9 @@ void PaintCanvas::paintOverview (juce::Graphics& g)
     const float vx0 = ov.getX() + (float) ((viewStart - ext.getStart()) / ext.getLength()) * ov.getWidth();
     const float vx1 = ov.getX() + (float) ((viewStart + viewLen - ext.getStart()) / ext.getLength()) * ov.getWidth();
     auto win = juce::Rectangle<float> (vx0, ov.getY(), vx1 - vx0, ov.getHeight()).getIntersection (ov);
-    g.setColour (colours::canvas.withAlpha (0.08f));
+    g.setColour (colours::text.withAlpha (0.08f));
     g.fillRoundedRectangle (win, 4.0f);
-    g.setColour (colours::canvas.withAlpha (0.55f));
+    g.setColour (colours::text.withAlpha (0.55f));
     g.drawRoundedRectangle (win.reduced (0.5f), 4.0f, 1.0f);
 }
 
@@ -955,7 +955,7 @@ void PaintCanvas::paintRuler (juce::Graphics& g)
     const float cx = (float) sampleToX (cursorSample);
     juce::Path tri;
     tri.addTriangle (cx - 5.0f, ru.getY() + 2.0f, cx + 5.0f, ru.getY() + 2.0f, cx, ru.getY() + 10.0f);
-    g.setColour (colours::canvas);
+    g.setColour (colours::text);
     g.fillPath (tri);
 }
 
@@ -982,10 +982,8 @@ void PaintCanvas::paintEmpty (juce::Graphics& g)
     const bool armed = vox.getCaptureState() == VoxDaubProcessor::CaptureState::armed;
 
     const float left = pa.getCentreX() - 330.0f;
-    const auto mark = juce::Rectangle<float> (150.0f, 112.0f).withCentre ({ left + 75.0f, pa.getCentreY() - 6.0f });
-    g.setColour (colours::cadmium);
-    g.fillRoundedRectangle (mark, 30.0f);
-    drawGlyph (g, 0, mark.reduced (36.0f, 32.0f), colours::voidBg, 2.2f);
+    const auto mark = juce::Rectangle<float> (112.0f, 112.0f).withCentre ({ left + 62.0f, pa.getCentreY() - 6.0f });
+    drawLogo (g, mark);
 
     const float tx = left + 190.0f, tw = 470.0f;
     g.setColour (colours::graphite);
@@ -1090,12 +1088,12 @@ void PaintCanvas::paint (juce::Graphics& g)
     paintOverview (g);
 
     g.setColour (colours::panel);
-    g.fillRoundedRectangle (rulerArea.toFloat().withTrimmedBottom (-6.0f), 6.0f);
+    g.fillRoundedRectangle (rulerArea.toFloat().withTrimmedBottom (-6.0f), 4.0f);
     paintRuler (g);
 
     const auto pa = paintArea.toFloat();
     juce::Path frame;
-    frame.addRoundedRectangle (pa, 8.0f);
+    frame.addRoundedRectangle (pa, 6.0f);
 
     {
         juce::Graphics::ScopedSaveState s (g);
@@ -1166,7 +1164,7 @@ void PaintCanvas::paint (juce::Graphics& g)
             g.setColour (colours::cadmium.withAlpha (0.10f));
             g.strokePath (voice, juce::PathStrokeType (6.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
             fillWithGrain (g, voice, colours::cadmium, 1.3f);
-            g.setColour (colours::canvas.withAlpha (0.30f));
+            g.setColour (colours::text.withAlpha (0.30f));
             g.strokePath (ribbons, juce::PathStrokeType (0.7f));
             g.setColour (colours::graphite.withAlpha (0.22f));
             g.fillRect (pa.getX(), midY - 0.5f, pa.getWidth(), 1.0f);
@@ -1186,9 +1184,9 @@ void PaintCanvas::paint (juce::Graphics& g)
                 const float w = juce::GlyphArrangement::getStringWidth (f, msg) + 36.0f;
                 const auto pill = juce::Rectangle<float> (w, 28.0f).withCentre ({ pa.getCentreX(), pa.getY() + 24.0f });
                 g.setColour (colours::voidBg.withAlpha (0.82f));
-                g.fillRoundedRectangle (pill, 14.0f);
+                g.fillRoundedRectangle (pill, 8.0f);
                 g.setColour (colours::gold.withAlpha (0.7f));
-                g.drawRoundedRectangle (pill.reduced (0.5f), 14.0f, 1.0f);
+                g.drawRoundedRectangle (pill.reduced (0.5f), 8.0f, 1.0f);
                 g.setColour (colours::text);
                 g.setFont (f);
                 g.drawText (msg, pill, juce::Justification::centred);
@@ -1212,7 +1210,7 @@ void PaintCanvas::paint (juce::Graphics& g)
         if (vox.isPlaying())
         {
             const float px = (float) sampleToX (vox.getPlayheadSample());
-            g.setColour (colours::voidBg.withAlpha (0.85f));
+            g.setColour (colours::text.withAlpha (0.85f));
             g.fillRect (px - 0.75f, pa.getY(), 1.5f, pa.getHeight());
         }
 
@@ -1224,7 +1222,7 @@ void PaintCanvas::paint (juce::Graphics& g)
     }
 
     g.setColour (colours::border.brighter (0.4f));
-    g.drawRoundedRectangle (pa.reduced (0.5f), 8.0f, 1.0f);
+    g.drawRoundedRectangle (pa.reduced (0.5f), 6.0f, 1.0f);
 
     if (vox.isPlaying())
     {
@@ -1234,7 +1232,7 @@ void PaintCanvas::paint (juce::Graphics& g)
             juce::Path head;
             const float y = (float) rulerArea.getBottom();
             head.addTriangle (px - 5.0f, y - 8.0f, px + 5.0f, y - 8.0f, px, y);
-            g.setColour (colours::gold);
+            g.setColour (colours::green);
             g.fillPath (head);
         }
     }

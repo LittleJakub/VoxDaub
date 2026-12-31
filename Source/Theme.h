@@ -2,25 +2,26 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
-// Visual language: minimal vector. Ink-black chrome with hairline borders and neutral grey
-// instrumentation, a flat paper canvas painted in cadmium, and cadmium as the single accent.
+// Visual language: a dark, blocky dashboard. Slate panels on ink, hairline borders, bright
+// green for actions, a cool blue for the take on the canvas, and clearly separated brush pigments.
 namespace theme
 {
     namespace colours
     {
-        const juce::Colour voidBg     { 0xff0c0d10 };
-        const juce::Colour panel      { 0xff14161a };
-        const juce::Colour panelHi    { 0xff1b1e24 };
-        const juce::Colour border     { 0xff2a2e36 };
-        const juce::Colour cadmium    { 0xffd8451f };
-        const juce::Colour cadmiumBright{ 0xffff6a3a };
-        const juce::Colour gold       { 0xff7f8794 };   // neutral chrome (HUD lines, labels)
-        const juce::Colour rose       { 0xffb9c0cc };
-        const juce::Colour canvas     { 0xfff0ece2 };   // flat paper
-        const juce::Colour graphite   { 0xff2a2d34 };
-        const juce::Colour text       { 0xfff4f4f5 };
-        const juce::Colour textDim    { 0xff8c919b };
-        const juce::Colour record     { 0xffff3d55 };
+        const juce::Colour voidBg       { 0xff0f151c };
+        const juce::Colour panel        { 0xff18222d };
+        const juce::Colour panelHi      { 0xff202c3a };
+        const juce::Colour border       { 0xff2d3a49 };
+        const juce::Colour cadmium      { 0xff3d8bff };   // the take on the canvas (cool blue)
+        const juce::Colour cadmiumBright{ 0xff5ea0ff };
+        const juce::Colour gold         { 0xff93a1b3 };   // secondary chrome (hairlines, labels)
+        const juce::Colour green        { 0xff45c459 };   // action accent
+        const juce::Colour rose         { 0xffe8b84a };
+        const juce::Colour canvas       { 0xff16202a };   // dark slate canvas well
+        const juce::Colour graphite     { 0xff9aa8b8 };   // ink on the canvas
+        const juce::Colour text         { 0xfff2f5f8 };
+        const juce::Colour textDim      { 0xff8d9bae };
+        const juce::Colour record       { 0xffff5252 };
     }
 
     inline juce::String u8 (const char* s) { return juce::String::fromUTF8 (s); }
@@ -42,6 +43,8 @@ namespace theme
     // An irregular pigment blob, like a dab of thick paint from a dry brush.
     juce::Path pigmentBlob (juce::Rectangle<float> area, int seed, float roughness = 0.18f);
     void drawGlyph (juce::Graphics&, int effectId, juce::Rectangle<float> area, juce::Colour, float thickness = 1.6f);
+    // The VoxDaub mark: a cadmium chip, a white V of voice, and a green daub of paint on its point.
+    void drawLogo (juce::Graphics&, juce::Rectangle<float> area);
 
     enum class Icon { record, play, stop, clear, minus, plus, fit, undo, redo, help, folder, drag, duplicate, trash, speaker, chevron, close };
     void drawIcon (juce::Graphics&, Icon, juce::Rectangle<float> area, juce::Colour, float thickness = 1.6f);

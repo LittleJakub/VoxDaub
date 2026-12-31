@@ -45,27 +45,26 @@ namespace
 
 juce::Font display (float height, bool heavy)
 {
-    static const auto fam = pickFamily ({ "Bahnschrift", "Avenir Next Condensed", "Segoe UI", "Helvetica Neue" },
-                                        juce::Font::getDefaultSansSerifFontName());
-    return named (fam, heavy ? "Bold" : "Regular", height);
+    static const auto fam = pickFamily ({ "Segoe UI", "Avenir Next", "Helvetica Neue" }, juce::Font::getDefaultSansSerifFontName());
+    return named (fam, heavy ? "Bold" : "Regular", height * 1.10f);
 }
 
 juce::Font body (float height, bool bold)
 {
     static const auto fam = pickFamily ({ "Segoe UI", "Avenir Next", "Helvetica Neue" }, juce::Font::getDefaultSansSerifFontName());
-    return named (fam, bold ? "Bold" : "Regular", height);
+    return named (fam, bold ? "Bold" : "Regular", height * 1.14f);
 }
 
 juce::Font mono (float height, bool bold)
 {
     static const auto fam = pickFamily ({ "Consolas", "Menlo", "Courier New" }, juce::Font::getDefaultMonospacedFontName());
-    return named (fam, bold ? "Bold" : "Regular", height);
+    return named (fam, bold ? "Bold" : "Regular", height * 1.12f);
 }
 
 juce::Font caps (float height)
 {
     static const auto fam = pickFamily ({ "Segoe UI", "Avenir Next", "Helvetica Neue" }, juce::Font::getDefaultSansSerifFontName());
-    return named (fam, "Bold", height).withExtraKerningFactor (0.16f);
+    return named (fam, "Bold", height * 1.20f).withExtraKerningFactor (0.10f);
 }
 
 //==============================================================================
@@ -103,7 +102,7 @@ juce::Path pigmentBlob (juce::Rectangle<float> area, int, float)
 {
     // A clean vector chip rather than a painted dab.
     juce::Path p;
-    p.addRoundedRectangle (area, juce::jmin (area.getWidth(), area.getHeight()) * 0.30f);
+    p.addRoundedRectangle (area, juce::jmin (area.getWidth(), area.getHeight()) * 0.20f);
     return p;
 }
 
@@ -232,6 +231,29 @@ void drawGlyph (juce::Graphics& g, int id, juce::Rectangle<float> r, juce::Colou
     }
 
     g.strokePath (p, stroke);
+}
+
+void drawLogo (juce::Graphics& g, juce::Rectangle<float> r)
+{
+    const float w = r.getWidth(), h = r.getHeight();
+    const float x = r.getX(), y = r.getY();
+    const float m = juce::jmin (w, h);
+
+    g.setColour (colours::cadmium);
+    g.fillRoundedRectangle (r, m * 0.24f);
+
+    // The V: a voice, drawn as one calligraphic stroke.
+    juce::Path v;
+    v.startNewSubPath (x + w * 0.25f, y + h * 0.26f);
+    v.lineTo (x + w * 0.50f, y + h * 0.70f);
+    v.lineTo (x + w * 0.75f, y + h * 0.26f);
+    g.setColour (juce::Colours::white);
+    g.strokePath (v, juce::PathStrokeType (m * 0.125f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+
+    // The daub: a drop of green paint sitting on its point.
+    const float d = m * 0.20f;
+    g.setColour (colours::green);
+    g.fillRoundedRectangle (juce::Rectangle<float> (d, d).withCentre ({ x + w * 0.50f, y + h * 0.70f }), d * 0.32f);
 }
 
 void drawIcon (juce::Graphics& g, Icon icon, juce::Rectangle<float> r, juce::Colour c, float t)

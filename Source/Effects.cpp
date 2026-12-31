@@ -175,7 +175,7 @@ const std::vector<EffectDef>& effects()
     // and a few signal colours that read on raw canvas.
     static const std::vector<EffectDef> list
     {
-        { backverb, "Backverb", "swells into the word", juce::Colour (0xffe0457b), false,
+        { backverb, "Backverb", "swells into the word", juce::Colour (0xffff5d8f), false,
           { choice ("length", "Length", noteLengths, 3),
             { "decay", "Decay", 0.3f, 20.0f, 4.0f, 3.0f, Fmt::seconds, {} },
             unit ("size", "Size", 0.7f),
@@ -184,7 +184,7 @@ const std::vector<EffectDef>& effects()
             unit ("tail", "Tail", 0.0f),
             level (0.0f) } },
 
-        { stutter, "Stutter", "repeats before the word", juce::Colour (0xffd4a72c), false,
+        { stutter, "Stutter", "repeats before the word", juce::Colour (0xffffc247), false,
           { choice ("repeats", "Repeats", counts (1, 16), 3),
             choice ("rate", "Rate", stutterRates, 5),
             { "gate", "Gate", 0.1f, 1.0f, 0.85f, 0.0f, Fmt::percent, {} },
@@ -193,7 +193,7 @@ const std::vector<EffectDef>& effects()
             { "pitch", "Pitch", -12.0f, 12.0f, 0.0f, 0.0f, Fmt::semitones, {} },
             level (0.0f) } },
 
-        { throwFx, "Throw", "echoes after the word", juce::Colour (0xff12b5cb), false,
+        { throwFx, "Throw", "echoes after the word", juce::Colour (0xff2ec4de), false,
           { choice ("time", "Time", throwTimes, 3),
             { "feedback", "Feedback", 0.0f, 0.95f, 0.45f, 0.0f, Fmt::percent, {} },
             unit ("tone", "Tone", 0.55f),
@@ -201,7 +201,7 @@ const std::vector<EffectDef>& effects()
             unit ("reverb", "Reverb", 0.25f),
             level (-3.0f) } },
 
-        { abyss, "Abyss", "deep, dark double", juce::Colour (0xffb0182e), false,
+        { abyss, "Abyss", "deep, dark double", juce::Colour (0xffe5484d), false,
           { { "pitch", "Pitch", -24.0f, 0.0f, -12.0f, 0.0f, Fmt::semitones, {} },
             { "detune", "Detune", 0.0f, 50.0f, 12.0f, 0.0f, Fmt::cents, {} },
             unit ("drive", "Drive", 0.35f),
@@ -209,7 +209,7 @@ const std::vector<EffectDef>& effects()
             unit ("width", "Width", 0.5f),
             level (-3.0f) } },
 
-        { halo, "Halo", "a high harmony on top", juce::Colour (0xff8a5cf6), false,
+        { halo, "Halo", "a high harmony on top", juce::Colour (0xffa78bfa), false,
           { choice ("interval", "Interval", intervals, 4),
             { "detune", "Detune", 0.0f, 50.0f, 10.0f, 0.0f, Fmt::cents, {} },
             unit ("shimmer", "Shimmer", 0.35f),
@@ -217,14 +217,14 @@ const std::vector<EffectDef>& effects()
             unit ("air", "Air", 0.5f),
             level (-8.0f) } },
 
-        { reverse, "Reverse", "the word, backwards", juce::Colour (0xff1a9e6e), false,
+        { reverse, "Reverse", "the word, backwards", juce::Colour (0xff3ddc97), false,
           { choice ("position", "Position", { "Before", "On", "After" }, 0),
             unit ("reverb", "Reverb", 0.4f),
             unit ("fade", "Fade", 0.6f),
             { "pan", "Pan", -1.0f, 1.0f, 0.0f, 0.0f, Fmt::pan, {} },
             level (-3.0f) } },
 
-        { radio, "Radio", "lo-fi phone band", juce::Colour (0xffee7417), true,
+        { radio, "Radio", "lo-fi phone band", juce::Colour (0xffff8a3d), true,
           { unit ("tone", "Tone", 0.45f),
             unit ("drive", "Drive", 0.5f),
             unit ("crush", "Crush", 0.25f),
@@ -232,25 +232,25 @@ const std::vector<EffectDef>& effects()
             unit ("width", "Width", 0.0f),
             level (0.0f) } },
 
-        { tapestop, "Tape Stop", "slows to a halt", juce::Colour (0xff5b6478), true,
+        { tapestop, "Tape Stop", "slows to a halt", juce::Colour (0xff8fa1b3), true,
           { choice ("mode", "Mode", { "Stop", "Start" }, 0),
             { "curve", "Curve", 0.3f, 4.0f, 1.2f, 1.0f, Fmt::plain, {} },
             unit ("reverb", "Reverb", 0.15f),
             level (0.0f) } },
 
-        { chop, "Chop", "cuts the word in time", juce::Colour (0xffa4d12b), true,
+        { chop, "Chop", "cuts the word in time", juce::Colour (0xffc3e94a), true,
           { choice ("rate", "Rate", chopRates, 1),
             choice ("mode", "Mode", { "Half", "Triplet", "Flip" }, 0),
             unit ("fade", "Fade", 0.25f),
             level (0.0f) } },
 
-        { dirt, "Dirt", "warm to filthy", juce::Colour (0xffa5643a), false,
+        { dirt, "Dirt", "warm to filthy", juce::Colour (0xffc98a5a), false,
           { unit ("drive", "Drive", 0.45f),
             unit ("tone", "Tone", 0.55f),
             unit ("crush", "Crush", 0.2f),
             level (-3.0f) } },
 
-        { doubler, "Doubler", "two more takes, left and right", juce::Colour (0xff6f9bff), false,
+        { doubler, "Doubler", "two more takes, left and right", juce::Colour (0xffe8ecf3), false,
           { { "detune", "Detune", 0.0f, 30.0f, 10.0f, 0.0f, Fmt::cents, {} },
             { "delay", "Delay", 0.0f, 40.0f, 15.0f, 0.0f, Fmt::milliseconds, {} },
             unit ("width", "Width", 0.8f),

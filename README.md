@@ -1,5 +1,7 @@
 # VoxDaub
 
+<img align="right" width="110" src="docs/voxdaub-logo.svg" alt="VoxDaub logo">
+
 **Paint vocal effects onto any word — then drag them into your DAW as stems.**
 
 VoxDaub is an open-source vocal effects plug-in for **Windows (VST3)** and a fork of
@@ -26,8 +28,9 @@ pass-through, the per-stroke parameters and the aligned stem export — and rebu
 - **Three extra brushes** to complete the set: **Chop**, **Dirt** and **Doubler** — eleven in total.
 - **Hear it with the beat.** The preview follows the host transport, so you can audition the
   painted take in time with the song in FL Studio.
-- **A clean, minimal, vector look** — flat ink chrome, hairline borders, one cadmium accent,
-  cross-platform typography (Bahnschrift / Segoe UI / Consolas on Windows).
+- **A blocky, dashboard-inspired vector look** — slate panels and hairline borders, green action
+  accents, a dark canvas with eleven clearly separated brush pigments, Segoe UI type at readable
+  sizes, and the VoxDaub mark (blue chip, white V, green daub).
 - **Open and reproducible**: GitHub Actions builds the VST3, runs the offline test harness and
   packages the installer on every release.
 

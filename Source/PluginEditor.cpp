@@ -12,7 +12,7 @@ namespace
         return fill.getPerceivedBrightness() > 0.62f ? colours::voidBg : colours::text;
     }
 
-    void panelBackground (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour edge, float radius = 12.0f)
+    void panelBackground (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour edge, float radius = 8.0f)
     {
         g.setColour (colours::panel.withAlpha (0.92f));
         g.fillRoundedRectangle (r, radius);
@@ -38,7 +38,7 @@ Pill::Pill (const juce::String& l, Icon i) : juce::Button (l), label (l), icon (
 void Pill::paintButton (juce::Graphics& g, bool highlighted, bool down)
 {
     auto r = getLocalBounds().toFloat().reduced (0.5f);
-    const float radius = r.getHeight() * 0.5f;
+    const float radius = 6.0f;
     const float alpha = isEnabled() ? 1.0f : 0.35f;
     const bool on = lit && ! (blink && (juce::Time::getMillisecondCounter() / 420) % 2 == 0);
 
@@ -89,9 +89,9 @@ void BrushPill::paint (juce::Graphics& g)
     const auto r = getLocalBounds().toFloat().reduced (0.5f);
 
     g.setColour (colours::panelHi);
-    g.fillRoundedRectangle (r, r.getHeight() * 0.5f);
+    g.fillRoundedRectangle (r, 8.0f);
     g.setColour (def.colour.withAlpha (isMouseOver() ? 0.9f : 0.45f));
-    g.drawRoundedRectangle (r, r.getHeight() * 0.5f, 1.0f);
+    g.drawRoundedRectangle (r, 8.0f, 1.0f);
 
     auto inner = r.reduced (6.0f, 4.0f);
     auto blobArea = inner.removeFromLeft (inner.getHeight());
@@ -208,7 +208,7 @@ void ParamKnob::paint (juce::Graphics& g)
     g.setColour (colours::border);
     g.strokePath (disc, juce::PathStrokeType (1.0f));
 
-    g.setColour (colours::canvas);
+    g.setColour (colours::text);
     g.drawLine ({ c.getPointOnCircumference (bodyR * 0.3f, angle), c.getPointOnCircumference (bodyR * 0.86f, angle) }, 2.2f);
 }
 
@@ -313,7 +313,7 @@ DragOut::DragOut (const juce::String& l, bool isBig) : label (l), big (isBig)
 void DragOut::paint (juce::Graphics& g)
 {
     auto r = getLocalBounds().toFloat().reduced (0.5f);
-    const float radius = r.getHeight() * 0.5f;
+    const float radius = 6.0f;
     const bool on = isEnabled();
     const bool over = isMouseOver() && on;
 
@@ -322,7 +322,7 @@ void DragOut::paint (juce::Graphics& g)
 
     if (on)
     {
-        g.setColour (colours::cadmium.brighter (over ? 0.20f : 0.0f));
+        g.setColour (colours::green.brighter (over ? 0.18f : 0.0f));
         g.fillPath (shape);
     }
     else
@@ -330,20 +330,20 @@ void DragOut::paint (juce::Graphics& g)
         g.setColour (colours::panelHi.withAlpha (0.5f));
         g.fillPath (shape);
     }
-    g.setColour (on ? colours::canvas.withAlpha (over ? 0.9f : 0.5f) : colours::border);
+    g.setColour (on ? colours::text.withAlpha (over ? 0.9f : 0.5f) : colours::border);
     g.strokePath (shape, juce::PathStrokeType (1.0f));
 
     const auto ink = on ? colours::text : colours::textDim.withAlpha (0.45f);
-    auto inner = r.reduced (big ? 18.0f : 12.0f, 0.0f);
-    drawIcon (g, Icon::drag, inner.removeFromLeft (16.0f).withSizeKeepingCentre (15.0f, 15.0f), ink, 1.7f);
-    inner.removeFromLeft (10.0f);
+    auto inner = r.reduced (big ? 12.0f : 10.0f, 0.0f);
+    drawIcon (g, Icon::drag, inner.removeFromLeft (15.0f).withSizeKeepingCentre (15.0f, 15.0f), ink, 1.7f);
+    inner.removeFromLeft (8.0f);
 
     if (! dots.empty() && on)
     {
-        auto dotArea = inner.removeFromRight ((float) dots.size() * 9.0f + 4.0f);
+        auto dotArea = inner.removeFromRight ((float) dots.size() * 8.0f + 4.0f);
         for (size_t i = 0; i < dots.size(); ++i)
         {
-            const auto d = juce::Rectangle<float> (10.0f, 10.0f).withCentre ({ dotArea.getX() + 5.0f + (float) i * 9.0f, dotArea.getCentreY() });
+            const auto d = juce::Rectangle<float> (8.0f, 8.0f).withCentre ({ dotArea.getX() + 4.0f + (float) i * 8.0f, dotArea.getCentreY() });
             g.setColour (dots[i]);
             g.fillEllipse (d);
             g.setColour (colours::voidBg.withAlpha (0.7f));
@@ -568,16 +568,7 @@ void Inspector::paint (juce::Graphics& g)
     const bool hasRegion = vox.findRegion (targetId) != nullptr;
     const auto r = getLocalBounds().toFloat();
 
-    panelBackground (g, r, def.colour.withAlpha (0.55f), 16.0f);
-    {
-        juce::Graphics::ScopedSaveState s (g);
-        juce::Path clip;
-        clip.addRoundedRectangle (r, 16.0f);
-        g.reduceClipRegion (clip);
-        juce::ColourGradient glow (def.colour.withAlpha (0.22f), r.getX(), r.getY(), def.colour.withAlpha (0.0f), r.getX() + 420.0f, r.getY() + 120.0f, true);
-        g.setGradientFill (glow);
-        g.fillRect (r);
-    }
+    panelBackground (g, r, def.colour.withAlpha (0.55f), 8.0f);
 
     auto t = titleArea.toFloat();
     auto blobArea = t.removeFromTop (56.0f).removeFromLeft (56.0f);
@@ -595,9 +586,9 @@ void Inspector::paint (juce::Graphics& g)
     // Change pigment.
     auto change = titleArea.toFloat().withTrimmedTop (70.0f).removeFromTop (30.0f).removeFromLeft (150.0f);
     g.setColour (colours::panelHi);
-    g.fillRoundedRectangle (change, 15.0f);
+    g.fillRoundedRectangle (change, 6.0f);
     g.setColour (colours::border.brighter (0.5f));
-    g.drawRoundedRectangle (change.reduced (0.5f), 15.0f, 1.0f);
+    g.drawRoundedRectangle (change.reduced (0.5f), 6.0f, 1.0f);
     g.setColour (colours::text);
     g.setFont (body (12.0f, true));
     g.drawText (hasRegion ? "Recolour" : "Brush", change.withTrimmedLeft (14.0f), juce::Justification::centredLeft);
@@ -651,9 +642,9 @@ void TempoBox::paint (juce::Graphics& g)
 {
     const auto r = getLocalBounds().toFloat().reduced (0.5f);
     g.setColour (colours::panelHi);
-    g.fillRoundedRectangle (r, r.getHeight() * 0.5f);
+    g.fillRoundedRectangle (r, 6.0f);
     g.setColour (colours::border.brighter (0.3f));
-    g.drawRoundedRectangle (r, r.getHeight() * 0.5f, 1.0f);
+    g.drawRoundedRectangle (r, 6.0f, 1.0f);
 
     const bool synced = vox.apvts.getRawParameterValue (ParamIDs::sync)->load() > 0.5f && vox.hostProvidesTempo();
     auto inner = r.reduced (14.0f, 0.0f);
@@ -742,15 +733,15 @@ void TourOverlay::paint (juce::Graphics& g)
 
     juce::Path dim;
     dim.addRectangle (getLocalBounds().toFloat());
-    dim.addRoundedRectangle (spot, 12.0f);
+    dim.addRoundedRectangle (spot, 6.0f);
     dim.setUsingNonZeroWinding (false);
     g.setColour (colours::voidBg.withAlpha (0.80f));
     g.fillPath (dim);
 
     g.setColour (colours::gold.withAlpha (0.25f));
-    g.drawRoundedRectangle (spot.expanded (3.0f), 14.0f, 5.0f);
+    g.drawRoundedRectangle (spot.expanded (3.0f), 8.0f, 5.0f);
     g.setColour (colours::gold);
-    g.drawRoundedRectangle (spot, 12.0f, 1.4f);
+    g.drawRoundedRectangle (spot, 6.0f, 1.4f);
 
     const auto b = bubbleBounds();
     panelBackground (g, b, colours::gold.withAlpha (0.7f), 16.0f);
@@ -791,8 +782,8 @@ void TourOverlay::paint (juce::Graphics& g)
     const auto mouse = getMouseXYRelative().toFloat();
     const auto next = nextBounds(), skip = skipBounds();
     const bool last = index == (int) steps.size() - 1;
-    g.setColour (colours::cadmium.brighter (next.contains (mouse) ? 0.35f : 0.15f));
-    g.fillRoundedRectangle (next, 18.0f);
+    g.setColour (colours::green.brighter (next.contains (mouse) ? 0.25f : 0.0f));
+    g.fillRoundedRectangle (next, 8.0f);
     g.setColour (colours::text);
     g.setFont (body (13.5f, true));
     g.drawText (last ? "Start painting" : "Next", next, juce::Justification::centred);
@@ -872,7 +863,7 @@ Main::Main (VoxDaubProcessor& p) : vox (p)
     pie.setVisible (true);
 
     capture.accent = colours::record;
-    play.accent = colours::cadmiumBright;
+    play.accent = colours::green;
     play.filled = true;
     zoomOut.setTooltip ("Zoom out");
     zoomIn.setTooltip ("Zoom in");
@@ -997,7 +988,7 @@ void Main::resized()
     zoomIn.setBounds (t.removeFromLeft (40));
     t.removeFromLeft (6);
     zoomFit.setBounds (t.removeFromLeft (40));
-    dragStems.setBounds (t.removeFromRight (250));
+    dragStems.setBounds (t.removeFromRight (278));
     t.removeFromRight (8);
     folder.setBounds (t.removeFromRight (40));
 
@@ -1010,11 +1001,8 @@ void Main::paint (juce::Graphics& g)
 {
     g.drawImageAt (voidTexture, 0, 0);
 
-    // Logo: a cadmium vector chip with the waveform mark and the wordmark.
-    const auto mark = juce::Rectangle<float> (24.0f, 21.0f, 38.0f, 38.0f);
-    g.setColour (colours::cadmium);
-    g.fillRoundedRectangle (mark, 11.0f);
-    drawGlyph (g, 0, mark.reduced (9.0f, 10.0f), colours::voidBg, 2.0f);
+    // Logo: the VoxDaub mark (a V of voice with a daub of paint) and the wordmark.
+    drawLogo (g, { 24.0f, 20.0f, 40.0f, 40.0f });
     g.setColour (colours::text);
     g.setFont (display (32.0f));
     g.drawText ("VOX", juce::Rectangle<float> (74.0f, 12.0f, 120.0f, 36.0f), juce::Justification::centredLeft);
@@ -1034,7 +1022,7 @@ void Main::paint (juce::Graphics& g)
         g.fillRect ((float) x, 64.0f, 1.0f, 5.0f);
 
     // Transport hint.
-    auto hintArea = juce::Rectangle<float> (530.0f, 504.0f, 330.0f, 40.0f);
+    auto hintArea = juce::Rectangle<float> (482.0f, 504.0f, 290.0f, 40.0f);
     g.setColour (colours::textDim);
     g.setFont (body (12.0f));
     g.drawFittedText (hint.isNotEmpty() ? hint : juce::String ("Right-click or hold on the take to choose an effect"),
